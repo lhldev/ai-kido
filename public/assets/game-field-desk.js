@@ -343,6 +343,14 @@
       points,
       why: c.why
     });
+    if (window.aikidoProgress) {
+      window.aikidoProgress.recordFieldDesk({
+        score,
+        correct: correctCount,
+        casesCleared: results.length,
+        completed: lives > 0 && idx + 1 >= CASES.length,
+      });
+    }
     render();
   }
 
@@ -566,6 +574,17 @@
   function renderEnd() {
     stopAudio();
 
+    const completed = lives > 0 && idx >= CASES.length;
+    const prog = window.aikidoProgress
+      ? window.aikidoProgress.recordFieldDesk({
+          score,
+          correct: correctCount,
+          casesCleared: results.length,
+          completed,
+        })
+      : null;
+    const bestScore = prog ? prog.data.fieldDesk.bestScore : score;
+
     let stamp;
     let headline;
     if (lives <= 0) {
@@ -610,6 +629,10 @@
           <div class="debrief-stat">
             <dt>Score</dt>
             <dd>${score}</dd>
+          </div>
+          <div class="debrief-stat">
+            <dt>Best Score</dt>
+            <dd>${bestScore}</dd>
           </div>
           <div class="debrief-stat">
             <dt>Correct</dt>

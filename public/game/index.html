@@ -12,6 +12,83 @@
   <title>The Games · AI-kido</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314110F'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='12' fill='%23F7F3EA'%3EAI%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/styles.css" />
+  <style>
+    .game-progress-panel {
+      margin-bottom: 2rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--game);
+    }
+    .game-progress-panel[hidden] {
+      display: none;
+    }
+    .game-progress-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .game-progress-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem 2.5rem;
+    }
+    .gp-stat dt {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .gp-stat dd {
+      margin-top: 0.2rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 600;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .gp-stat--game dd {
+      color: var(--game);
+    }
+    .gp-bar {
+      height: 10px;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+    }
+    .gp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--game);
+      transition: width var(--ease);
+    }
+    .gp-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-top: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+    .game-card-progress {
+      display: block;
+      margin-top: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+    .game-card-progress.is-done {
+      color: var(--game);
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -47,6 +124,29 @@
               <p class="lead">Triage real-world AI scams, shoot down incoming scam drones by typing, or steer a verification snake across the grid.</p>
             </header>
 
+            <section class="game-progress-panel" id="game-progress-panel" aria-label="Workshop game progress" hidden>
+              <div class="game-progress-top">
+                <dl class="game-progress-stats">
+                  <div class="gp-stat gp-stat--game">
+                    <dt>Completion</dt>
+                    <dd id="gp-percent">0%</dd>
+                  </div>
+                  <div class="gp-stat">
+                    <dt>Combined Best Score</dt>
+                    <dd id="gp-total-score">0</dd>
+                  </div>
+                </dl>
+                <button type="button" class="btn" id="gp-reset-btn">Reset progress</button>
+              </div>
+              <div class="gp-bar" aria-hidden="true">
+                <div class="gp-bar-fill" id="gp-bar-fill"></div>
+              </div>
+              <div class="gp-sub">
+                <span id="gp-completed-count">0 / 3 completed</span>
+                <span>Saved locally in this browser</span>
+              </div>
+            </section>
+
             <!-- GAME 01 =================================================== -->
             <article class="case" aria-labelledby="g1-title">
               <div class="case-head">
@@ -60,7 +160,10 @@
               </div>
 
               <div class="case-foot">
-                <p class="case-status"><span class="status-dot" aria-hidden="true"></span>5 cases · audio samples + URL check</p>
+                <p class="case-status">
+                  <span class="status-dot" aria-hidden="true"></span>5 cases · audio samples + URL check
+                  <span class="game-card-progress" id="g1-progress"></span>
+                </p>
                 <a class="btn btn--solid" href="/game/field-desk">Play Field Desk →</a>
               </div>
             </article>
@@ -78,7 +181,10 @@
               </div>
 
               <div class="case-foot">
-                <p class="case-status"><span class="status-dot" aria-hidden="true"></span>4+ waves · Boss ships + 997 Blast EMP</p>
+                <p class="case-status">
+                  <span class="status-dot" aria-hidden="true"></span>4+ waves · Boss ships + 997 Blast EMP
+                  <span class="game-card-progress" id="g2-progress"></span>
+                </p>
                 <a class="btn btn--solid" href="/game/interceptor">Play Scam Interceptor →</a>
               </div>
             </article>
@@ -96,7 +202,10 @@
               </div>
 
               <div class="case-foot">
-                <p class="case-status"><span class="status-dot" aria-hidden="true"></span>6 lesson stages · keyboard, swipe, or D-pad</p>
+                <p class="case-status">
+                  <span class="status-dot" aria-hidden="true"></span>6 lesson stages · keyboard, swipe, or D-pad
+                  <span class="game-card-progress" id="g3-progress"></span>
+                </p>
                 <a class="btn btn--solid" href="/game/verify-chain">Play Verify Chain →</a>
               </div>
             </article>

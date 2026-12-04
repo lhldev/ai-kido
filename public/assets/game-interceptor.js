@@ -1162,6 +1162,15 @@
 
   function openCheckpoint(afterWave) {
     if (state !== "playing") return;
+    const clearedWave = afterWave - 1;
+    if (window.aikidoProgress) {
+      window.aikidoProgress.recordInterceptor({
+        score,
+        waveCleared: clearedWave,
+        bestWave: clearedWave,
+        completed: clearedWave >= 4,
+      });
+    }
     state = "checkpoint";
     ckPendingWave = afterWave;
     ckCurrent = getCheckpoint(afterWave - 1);
@@ -1343,6 +1352,14 @@
 
   function gameOver() {
     state = "gameover";
+    if (window.aikidoProgress) {
+      window.aikidoProgress.recordInterceptor({
+        score,
+        waveCleared: Math.max(0, waveIndex - 1),
+        bestWave: waveIndex,
+        completed: waveIndex > 4,
+      });
+    }
     els.ck.hidden = true;
     els.pauseBtn.disabled = true;
     els.restartBtn.disabled = false;

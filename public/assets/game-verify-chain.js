@@ -493,7 +493,7 @@
   let bonus = null; // {x, y, expires}
   let nextBonusAt = BONUS_INTERVAL;
   let score = 0;
-  let best = 0; // in-memory only, per page load
+  let best = window.aikidoProgress ? window.aikidoProgress.get().verifyChain.bestScore : 0; // persisted locally via localStorage
   let lives = 3;
   let maxLives = 3;
   let classic = false;
@@ -841,10 +841,26 @@
       addLog("safe", entity.label, "+100 · quiz passed", entity.lesson);
       checkStageUp();
       spawnFood();
+      if (window.aikidoProgress) {
+        window.aikidoProgress.recordVerifyChain({
+          score,
+          stage,
+          checks: safeCount,
+          completed: stage >= 6,
+        });
+      }
       updateHud();
     } else {
       // Wrong answer costs marks and a chain segment (or a shield at min length).
       score -= 60;
+      if (window.aikidoProgress) {
+        window.aikidoProgress.recordVerifyChain({
+          score,
+          stage,
+          checks: safeCount,
+          completed: stage >= 6,
+        });
+      }
       addTrap();
       if (snake.length > 3) {
         snake.pop();
@@ -1279,6 +1295,14 @@
   function gameOver() {
     phase = "over";
     best = Math.max(best, score);
+    if (window.aikidoProgress) {
+      window.aikidoProgress.recordVerifyChain({
+        score,
+        stage,
+        checks: safeCount,
+        completed: stage >= 6,
+      });
+    }
     chimeOver();
     updateHud();
     showOverlay("over");
