@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Game 03: Verify Chain — an interactive AI-kido verification snake game where you collect real scam-prevention habits and dodge AI scam traps." />
+  <meta name="theme-color" content="#F7F3EA" />
+  <meta property="og:title" content="Game 03: Verify Chain · AI-kido" />
+  <meta property="og:description" content="Steer your Verification Chain across the grid to collect real safety habits while dodging AI voice clones, mirror sites, fake PDFs, and deepfakes." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://aikido.maxthecomputerfox.online/game/verify-chain" />
+  <title>Game 03: Verify Chain · AI-kido</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314110F'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='12' fill='%23F7F3EA'%3EAI%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <style>
+    /* ======================================================================
+       Game 03: Verify Chain — page-specific styles
+       Strictly follows DESIGN.md tokens, square geometry, hairline rules.
+       ====================================================================== */
+
+    .vc-hud {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .vc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .vc-toolbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .vc-toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .vc-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--ease), color var(--ease), border-color var(--ease);
+    }
+
+    .vc-ctrl-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .vc-ctrl-btn--primary {
+      background: var(--game);
+      border-color: var(--game);
+      color: var(--paper);
+    }
+
+    .vc-ctrl-btn--primary:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .vc-ctrl-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .vc-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+      gap: clamp(1.5rem, 3vw, 2.25rem);
+      align-items: start;
+    }
+
+    .vc-board-frame {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-top: 2px solid var(--ink);
+    }
+
+    .vc-canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .vc-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      background: var(--paper);
+      cursor: pointer;
+    }
+
+    .vc-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(247, 243, 234, 0.92);
+    }
+
+    .vc-overlay[hidden] {
+      display: none;
+    }
+
+    .vc-overlay-card {
+      width: 100%;
+      max-width: 28rem;
+      padding: 1.35rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      border-top: 3px solid var(--game);
+    }
+
+    .vc-overlay-card--danger {
+      border-top-color: var(--stamp);
+    }
+
+    .vc-overlay-kicker {
+      color: var(--game);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .vc-overlay-card--danger .vc-overlay-kicker {
+      color: var(--stamp);
+    }
+
+    .vc-overlay-card h3 {
+      font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+      margin-bottom: 0.55rem;
+    }
+
+    .vc-overlay-card p {
+      font-size: 1.0625rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      margin-bottom: 1rem;
+    }
+
+    .vc-overlay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .vc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      padding: 0.65rem 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .vc-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.15rem;
+    }
+
+    .vc-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .vc-swatch {
+      display: inline-block;
+      width: 0.8rem;
+      height: 0.8rem;
+      border: 1px solid var(--ink);
+    }
+
+    .vc-swatch--safe {
+      background: var(--game);
+      border-color: var(--game);
+    }
+
+    .vc-swatch--trap {
+      background: var(--stamp);
+      border-color: var(--stamp);
+    }
+
+    .vc-swatch--bonus {
+      background: var(--marker);
+      border-color: var(--ink);
+    }
+
+    .vc-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      background: var(--surface);
+    }
+
+    .vc-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 0.35rem;
+    }
+
+    .vc-dpad-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--ease), color var(--ease);
+    }
+
+    .vc-dpad-btn:hover,
+    .vc-dpad-btn:active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .vc-dpad-btn--up {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .vc-dpad-btn--left {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .vc-dpad-btn--down {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .vc-dpad-btn--right {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .vc-dpad-side {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .vc-dpad-hint {
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    /* Active Target & Verification Log Panel */
+    .vc-target-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      background: var(--game);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .vc-target-copy {
+      margin-top: 0.55rem;
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+
+    .vc-bonus-banner {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      background: var(--marker);
+      border: 1px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .vc-bonus-banner[hidden] {
+      display: none;
+    }
+
+    .vc-log-list {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+      max-height: 24rem;
+      overflow-y: auto;
+      padding-right: 0.15rem;
+    }
+
+    .vc-log-item {
+      padding: 0.75rem 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--game);
+    }
+
+    .vc-log-item--trap {
+      border-left-color: var(--stamp);
+    }
+
+    .vc-log-item--bonus {
+      border-left-color: var(--ink);
+      background: var(--paper);
+    }
+
+    .vc-log-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .vc-log-tag {
+      font-weight: 500;
+      color: var(--game);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .vc-log-item--trap .vc-log-tag {
+      color: var(--stamp);
+    }
+
+    .vc-log-item--bonus .vc-log-tag {
+      background: var(--marker);
+      color: var(--ink);
+      padding: 0 0.3rem;
+    }
+
+    .vc-log-lesson {
+      color: var(--ink-muted);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .vc-log-text {
+      font-size: 1.0625rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .vc-shields {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+    }
+
+    .vc-debrief-wrap {
+      margin-top: 1.75rem;
+    }
+
+    .vc-debrief-wrap[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      .vc-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .vc-hud {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .vc-controls-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .vc-dpad {
+        align-self: center;
+      }
+    }
+
+    @media print {
+      .vc-toolbar-controls,
+      .vc-controls-bar {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="/" aria-label="AI-kido, home">
+        <span class="wordmark-mark" aria-hidden="true">AI</span>
+        <span class="wordmark-text">AI-kido</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/learn">Learn</a>
+        <a href="/game" aria-current="page">Game</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="shell">
+
+      <section class="section section--page" aria-labelledby="g3-page-title">
+        <div class="layout">
+          <div class="rail">
+            <p class="rail-label">Game 03 / Grid</p>
+            <p class="rail-note">Arrows, WASD, swipe, or D-pad. Eat teal checks; dodge red traps.</p>
+          </div>
+
+          <div class="content">
+            <header class="page-head">
+              <p class="kicker">Game 03 · Verification Snake</p>
+              <h1 id="g3-page-title">Verify Chain</h1>
+              <p class="lead">Collect real safety habits (<span class="mono">CALL 997</span>, <span class="mono">SEMAK MULE</span>, <span class="mono">TYPE URL</span>, <span class="mono">CALLBACK</span>) and dodge AI scam traps.</p>
+              <div class="actions">
+                <a class="btn" href="/game">← All games</a>
+                <a class="btn" href="/game/field-desk">← Game 01: Field Desk</a>
+                <a class="btn" href="/game/interceptor">← Game 02: Scam Interceptor</a>
+              </div>
+            </header>
+
+            <!-- Interactive Game Mount -->
+            <div id="verify-chain-app" aria-live="polite">
+              <noscript>
+                <div class="game-noscript">
+                  <h2>JavaScript is required for the interactive Verification Chain grid</h2>
+                  <p>You can still review the core verification habits and scam trap rules in the Field Manual below, or enable JavaScript to play the 6-lesson Snake challenge.</p>
+                </div>
+              </noscript>
+            </div>
+
+            <!-- Static Fallback / Briefing Summary -->
+            <div class="flag-strip">
+              <p class="flag-strip-label">Grid Legend</p>
+              <ol class="annotations">
+                <li>
+                  <span class="ann-num" aria-hidden="true">01</span>
+                  <p><strong>Teal nodes:</strong> Safety checks (<span class="mono">CALLBACK</span>, <span class="mono">TYPE URL</span>, <span class="mono">SEMAK MULE</span>, <span class="mono">CALL 997</span>) grow your chain.</p>
+                </li>
+                <li>
+                  <span class="ann-num" aria-hidden="true">02</span>
+                  <p><strong>Red traps &amp; Yellow flags:</strong> Dodge <span class="mono">VOICE CLONE</span> or <span class="mono">MIRROR SITE</span>; grab <span class="mono">RED FLAG!</span> to clear a trap.</p>
+                </li>
+              </ol>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-wordmark">AI-kido</p>
+      <p class="footer-meta">AI scam awareness workshop · Universiti Malaya · 2026</p>
+      <nav class="footer-links" aria-label="Footer">
+        <a class="footer-top" href="/learn">Learn</a>
+        <a class="footer-top" href="/game" aria-current="page">Game</a>
+        <a class="footer-top" href="/about">About</a>
+        <a class="footer-top" href="/colophon">Colophon</a>
+        <a class="footer-top" href="/privacy">Privacy</a>
+        <a class="footer-top" href="#main">Back to top</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+  <script src="/assets/game-verify-chain.js" defer></script>
+</body>
+</html>

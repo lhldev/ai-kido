@@ -19,13 +19,19 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://aikido.maxthecomputerfox.online/game/impersonation</loc>
+    <loc>https://aikido.maxthecomputerfox.online/game/field-desk</loc>
     <lastmod>2026-11-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://aikido.maxthecomputerfox.online/game/forgeries</loc>
+    <loc>https://aikido.maxthecomputerfox.online/game/interceptor</loc>
+    <lastmod>2026-11-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aikido.maxthecomputerfox.online/game/verify-chain</loc>
     <lastmod>2026-11-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

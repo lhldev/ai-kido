@@ -166,9 +166,10 @@ feature: it splits into copy and specimen columns. The page ends with buttons to
 the game and the workshop brief.
 
 ### The Game
-`/game` (`game/index.html`) acts as the lightweight hub linking to two standalone interactive games served from separate URLs inside the `/game/` directory so that each route only downloads the code for a single game:
-- `/game/impersonation` (`game/impersonation.html` + `assets/game-impersonation.js`) — **Game 01: Echo Chamber**, covering deepfake videos, AI voice cloning, and personalised messaging at scale, with audio specimens in `assets/audio/`.
-- `/game/forgeries` (`game/forgeries.html` + `assets/game-forgeries.js`) — **Game 02: Paper Trail**, covering mirror websites and fake documentation (investment certificates, romance scam passports and work permits) with inline SVG seals generated in JS.
+`/game` (`game/index.html`) acts as the lightweight hub linking to three standalone interactive games served from separate URLs inside the `/game/` directory so that each route only downloads the code for a single game:
+- `/game/field-desk` (`game/field-desk.html` + `assets/game-field-desk.js`) — **Game 01: Field Desk**, combining AI impersonation (deepfakes, voice clones, personalised scale) with mirror websites and forged documents in a rapid triage shift, using audio specimens in `assets/audio/` and inline SVG seals.
+- `/game/interceptor` (`game/interceptor.html` + `assets/game-interceptor.js`) — **Game 02: Scam Interceptor**, a ZType-style typing spaceship shooter themed around AI scam vectors, rendered on HTML5 `<canvas>` in the paper-and-ink editorial system.
+- `/game/verify-chain` (`game/verify-chain.html` + `assets/game-verify-chain.js`) — **Game 03: Verify Chain**, a Snake game tied to the six workshop lessons where players collect verification habits (`CALL 997`, `SEMAK MULE`, `TYPE URL`, `CALLBACK`) while dodging AI scam traps.
 `--game` teal is permitted in the game sections and nowhere else. The rotated status stamp is built in CSS.
 
 ### About
@@ -269,9 +270,10 @@ public/                         # deploy root — everything served by the hosts
   index.html                    # / — hero, Exhibit A, contents index
   learn.html                    # /learn
   game/
-    index.html                  # /game — hub linking to the two standalone games
-    impersonation.html          # /game/impersonation — Game 01 (Deepfakes, Voice Clones, Personalised Scale)
-    forgeries.html              # /game/forgeries — Game 02 (Mirror Websites & Fake Documentation)
+    index.html                  # /game — hub linking to the three standalone games
+    field-desk.html             # /game/field-desk — Game 01 (Combined Scam Triage)
+    interceptor.html            # /game/interceptor — Game 02 (Typing Spaceship Shooter)
+    verify-chain.html           # /game/verify-chain — Game 03 (Verification Snake)
   about.html                    # /about
   colophon.html                 # /colophon
   privacy.html                  # /privacy
@@ -281,8 +283,9 @@ public/                         # deploy root — everything served by the hosts
   assets/
     styles.css                  # single stylesheet, tokens in :root
     app.js                      # smooth scroll + header state only
-    game-impersonation.js       # loaded by /game/impersonation alone
-    game-forgeries.js           # loaded by /game/forgeries alone
+    game-field-desk.js          # loaded by /game/field-desk alone
+    game-interceptor.js         # loaded by /game/interceptor alone
+    game-verify-chain.js        # loaded by /game/verify-chain alone
     audio/
       clone-sister.mp3          # voice-clone specimen for Game 01 (Case 01)
       clone-endorsement.mp3     # deepfake endorsement specimen for Game 01 (Case 03)

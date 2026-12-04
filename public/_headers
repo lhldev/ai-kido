@@ -51,16 +51,22 @@
 /game/
   Cache-Control: no-cache, must-revalidate
 
-/game/forgeries
+/game/field-desk
   Cache-Control: no-cache, must-revalidate
 
-/game/forgeries/
+/game/field-desk/
   Cache-Control: no-cache, must-revalidate
 
-/game/impersonation
+/game/interceptor
   Cache-Control: no-cache, must-revalidate
 
-/game/impersonation/
+/game/interceptor/
+  Cache-Control: no-cache, must-revalidate
+
+/game/verify-chain
+  Cache-Control: no-cache, must-revalidate
+
+/game/verify-chain/
   Cache-Control: no-cache, must-revalidate
 
 # CSS and JS are unversioned: allow a short browser cache, then revalidate.
