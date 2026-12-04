@@ -207,4 +207,36 @@
       });
     }
   }
+
+  // Progressive enhancement: copy-link buttons on /share.
+  document.querySelectorAll(".share-copy[data-copy]").forEach((btn) => {
+    btn.hidden = false;
+    let timer = null;
+    const defaultLabel = btn.textContent;
+
+    btn.addEventListener("click", async () => {
+      const value = btn.getAttribute("data-copy");
+      if (!value) return;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const input = document.createElement("input");
+          input.value = value;
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand("copy");
+          document.body.removeChild(input);
+        }
+        btn.textContent = "Copied";
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 2000);
+      } catch {
+        btn.textContent = "Select link above";
+      }
+    });
+  });
 })();

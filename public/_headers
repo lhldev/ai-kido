@@ -45,6 +45,12 @@
 /privacy/
   Cache-Control: no-cache, must-revalidate
 
+/share
+  Cache-Control: no-cache, must-revalidate
+
+/share/
+  Cache-Control: no-cache, must-revalidate
+
 /game
   Cache-Control: no-cache, must-revalidate
 
