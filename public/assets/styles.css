@@ -4280,63 +4280,436 @@ h3 {
   }
 }
 
-/* ==========================================
-   LEARN PAGE — RESPONSIVE ZOOM FIX
-   ========================================== */
+/* ========================================================================
+   AI-KIDO LEARN — CENTERED EDITORIAL LAYOUT / POLISHED REVISION
+   Scoped to the Learn page. Scenarios are centered as cards, while the
+   messages inside them retain natural alignment for accessibility.
+   ======================================================================== */
 
-/* Prevent content from forcing grid columns wider */
-.modules,
-.module,
-.module-body,
-.module-main {
+body:has(#learn-title) .section--page {
+  padding-block: clamp(2.25rem, 4vw, 4rem) clamp(3.5rem, 6vw, 5rem);
+}
+
+/* One centered reading axis; do not allocate a second column to the rail. */
+body:has(#learn-title) .section--page .layout {
+  display: block;
+}
+
+body:has(#learn-title) .section--page .rail {
+  display: none;
+}
+
+body:has(#learn-title) .section--page .content {
+  width: min(100%, 960px);
   min-width: 0;
+  margin-inline: auto;
 }
 
-/* Allow long words, links and messages to wrap */
-.module-body,
-.specimen,
-.specimen-analysis,
-.voice-analysis,
-.job-analysis,
-.deepfake-analysis {
-  overflow-wrap: anywhere;
+/* Editorial cover ------------------------------------------------------- */
+body:has(#learn-title) .page-head {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto clamp(2.3rem, 5vw, 3.5rem);
+  text-align: center;
 }
 
-/* Switch complex lesson layouts before they get cramped */
-@media (max-width: 1100px) {
-  .module--feature .module-body {
-    grid-template-columns: minmax(0, 1fr);
+body:has(#learn-title) .page-head .kicker {
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+body:has(#learn-title) .page-head h1 {
+  max-width: 17ch;
+  margin-inline: auto;
+  font-size: clamp(2.35rem, 4.8vw, 4rem);
+  line-height: 1.09;
+  text-wrap: balance;
+}
+
+body:has(#learn-title) .page-head .lead {
+  max-width: 52ch;
+  margin: 1.15rem auto 0;
+  color: var(--ink-muted);
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  line-height: 1.7;
+}
+
+/* Simple reading guide -------------------------------------------------- */
+body:has(#learn-title) .reading-guide {
+  width: min(100%, 820px);
+  margin: 0 auto clamp(3.2rem, 6vw, 5rem);
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  border: 1px solid var(--rule-strong);
+  border-top: 3px solid var(--ink);
+  background: var(--surface);
+  text-align: center;
+}
+
+body:has(#learn-title) .reading-guide .module-kicker {
+  margin-bottom: .65rem;
+}
+
+body:has(#learn-title) .reading-guide h2 {
+  margin: 0;
+  font-size: clamp(1.55rem, 2.7vw, 2rem);
+  line-height: 1.18;
+}
+
+body:has(#learn-title) .reading-guide > p:not(.module-kicker) {
+  max-width: 52ch;
+  margin: .9rem auto 1.5rem;
+  font-size: 1.025rem;
+  line-height: 1.6;
+}
+
+body:has(#learn-title) .reading-guide-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.7rem, 2vw, 1.5rem);
+  text-align: center;
+}
+
+body:has(#learn-title) .reading-guide-list li {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .55rem;
+  padding: 1rem .35rem .25rem;
+  border-top: 1px solid var(--rule-strong);
+  line-height: 1.55;
+  font-size: .94rem;
+}
+
+body:has(#learn-title) .reading-guide-list mark {
+  align-self: center;
+}
+
+/* Lesson structure ------------------------------------------------------ */
+body:has(#learn-title) .module {
+  display: block;
+  padding-block: clamp(3.25rem, 6vw, 5.25rem);
+  border-top: 1px solid var(--rule);
+}
+
+body:has(#learn-title) .module:first-child {
+  border-top-color: var(--ink);
+}
+
+body:has(#learn-title) .module-num {
+  display: block;
+  margin: 0 auto .9rem;
+  text-align: center;
+  font-size: clamp(2.7rem, 4.4vw, 3.5rem);
+  line-height: 1;
+}
+
+body:has(#learn-title) .module-num::after {
+  content: '';
+  display: block;
+  width: 2.3rem;
+  height: 3px;
+  margin: .65rem auto 0;
+  background: var(--marker);
+}
+
+body:has(#learn-title) .module-body,
+body:has(#learn-title) .module--feature .module-main {
+  width: 100%;
+  max-width: 840px;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+body:has(#learn-title) .module--feature .module-body {
+  display: block; /* prevents tall first grid row on large monitors */
+}
+
+body:has(#learn-title) .module-body > .module-kicker,
+body:has(#learn-title) .module-main > .module-kicker,
+body:has(#learn-title) .module h2 {
+  text-align: center;
+}
+
+body:has(#learn-title) .module h2 {
+  max-width: 24ch;
+  margin-inline: auto;
+  font-size: clamp(1.9rem, 3vw, 2.65rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Readable paragraphs: centered on the page, left-aligned within the column. */
+body:has(#learn-title) .module .module-text {
+  width: min(100%, 57ch);
+  max-width: none;
+  margin: 1.15rem auto 0;
+  text-align: left;
+  font-size: clamp(1.03rem, 1.2vw, 1.1rem);
+  line-height: 1.82;
+}
+
+/* Repeated lesson stage labels ----------------------------------------- */
+body:has(#learn-title) .lesson-stage {
+  justify-content: center;
+  gap: .6rem;
+  margin: clamp(2.1rem, 4vw, 2.75rem) auto 1.05rem;
+  text-align: center;
+  font-size: .76rem;
+  line-height: 1.4;
+}
+
+body:has(#learn-title) .module-body > .lesson-stage:first-of-type,
+body:has(#learn-title) .module-main > .lesson-stage:first-of-type {
+  margin-top: .95rem;
+}
+
+body:has(#learn-title) .lesson-stage-num {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ink);
+  font-size: .75rem;
+}
+
+/* Central scenario cards ------------------------------------------------ */
+body:has(#learn-title) .module .specimen {
+  display: block;
+  width: min(100%, 720px);
+  max-width: 720px;
+  min-width: 0;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+body:has(#learn-title) .module .specimen--email,
+body:has(#learn-title) .module .specimen--job {
+  width: min(100%, 680px);
+}
+
+body:has(#learn-title) .module .specimen--voice {
+  width: min(100%, 640px);
+}
+
+body:has(#learn-title) .module .specimen--ai-overview,
+body:has(#learn-title) .module .specimen--protection {
+  width: min(100%, 790px);
+  max-width: 790px;
+}
+
+/* Center the illustration headings and captions, not the actual messages. */
+body:has(#learn-title) .specimen--ai-overview > .module-kicker,
+body:has(#learn-title) .specimen--ai-overview > h3,
+body:has(#learn-title) .specimen--protection > .module-kicker,
+body:has(#learn-title) .specimen--protection > h3 {
+  text-align: center;
+}
+
+body:has(#learn-title) .ai-scam-step {
+  align-items: center;
+  text-align: center;
+}
+
+body:has(#learn-title) .ai-scam-step p {
+  max-width: 23ch;
+}
+
+body:has(#learn-title) .module .specimen figcaption {
+  margin: 0;
+  padding: .95rem 1.25rem;
+  text-align: center;
+  font-size: .7rem;
+  letter-spacing: .045em;
+  line-height: 1.6;
+}
+
+/* The specimen is centered; mimic the real-world left-aligned conversation. */
+body:has(#learn-title) .email-mockup,
+body:has(#learn-title) .voice-mockup,
+body:has(#learn-title) .job-mockup,
+body:has(#learn-title) .deepfake-video {
+  text-align: left;
+}
+
+body:has(#learn-title) .voice-message {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+body:has(#learn-title) .job-message {
+  width: min(100%, 520px);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+body:has(#learn-title) .deepfake-video-screen,
+body:has(#learn-title) .deepfake-video-warning {
+  text-align: center;
+}
+
+/* Warning signs -------------------------------------------------------- */
+body:has(#learn-title) .module .flags {
+  display: grid;
+  gap: 0;
+  width: min(100%, 630px);
+  max-width: 630px;
+  margin: 0 auto;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+
+body:has(#learn-title) .module .flags li {
+  padding: .95rem .45rem .95rem 2.55rem;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.75;
+}
+
+body:has(#learn-title) .module .flags li::before {
+  top: 1.2rem;
+  left: .45rem;
+}
+
+/* Evidence analyses: equally centered regardless of specimen size. */
+body:has(#learn-title) .module .specimen-analysis,
+body:has(#learn-title) .module .voice-analysis,
+body:has(#learn-title) .module .job-analysis,
+body:has(#learn-title) .module .deepfake-analysis {
+  width: min(100%, 790px);
+  max-width: 790px;
+  margin: 1.4rem auto 0;
+  padding: clamp(1.2rem, 3vw, 2.15rem);
+}
+
+body:has(#learn-title) .module .specimen-analysis > .module-kicker,
+body:has(#learn-title) .module .voice-analysis > .module-kicker,
+body:has(#learn-title) .module .job-analysis > .module-kicker,
+body:has(#learn-title) .module .deepfake-analysis > .module-kicker,
+body:has(#learn-title) .module .specimen-analysis h3,
+body:has(#learn-title) .module .voice-analysis h3,
+body:has(#learn-title) .module .job-analysis h3,
+body:has(#learn-title) .module .deepfake-analysis h3,
+body:has(#learn-title) .module .voice-analysis-intro,
+body:has(#learn-title) .module .job-analysis-intro,
+body:has(#learn-title) .module .deepfake-analysis-intro {
+  text-align: center;
+}
+
+body:has(#learn-title) .module .voice-analysis-intro,
+body:has(#learn-title) .module .job-analysis-intro,
+body:has(#learn-title) .module .deepfake-analysis-intro {
+  max-width: 58ch;
+  margin-inline: auto;
+}
+
+/* Warnings inside analysis columns remain left-aligned for scanning. */
+body:has(#learn-title) .specimen-analysis-list,
+body:has(#learn-title) .voice-analysis-list,
+body:has(#learn-title) .job-analysis-list,
+body:has(#learn-title) .deepfake-analysis-list {
+  text-align: left;
+}
+
+/* Remember / Continue are two matching, centered editorial panels. */
+body:has(#learn-title) .module .takeaway {
+  display: block;
+  width: min(100%, 650px);
+  max-width: 650px;
+  margin: 0 auto;
+  padding: clamp(1.3rem, 3vw, 1.85rem);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-top: 3px solid var(--game);
+  text-align: center;
+  line-height: 1.7;
+}
+
+body:has(#learn-title) .module .takeaway-label {
+  display: block;
+  margin-bottom: .55rem;
+  color: var(--game);
+  font-weight: 600;
+}
+
+body:has(#learn-title) .lesson-continue {
+  display: block;
+  width: min(100%, 650px);
+  max-width: 650px;
+  margin: 2.35rem auto 0;
+  padding: clamp(1.25rem, 3vw, 1.9rem);
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--ink);
+  background: var(--surface);
+  text-align: center;
+}
+
+body:has(#learn-title) .lesson-continue .lesson-stage {
+  margin: 0 auto .8rem;
+}
+
+body:has(#learn-title) .lesson-continue > p:not(.lesson-stage) {
+  max-width: 46ch;
+  margin: 0 auto 1.1rem;
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+body:has(#learn-title) .lesson-continue .btn {
+  max-width: 100%;
+  padding-inline: 1.5rem;
+  text-align: center;
+  white-space: normal;
+}
+
+body:has(#learn-title) .actions {
+  justify-content: center;
+}
+
+/* Responsive, including desktop browser zoom --------------------------- */
+@media (max-width: 800px) {
+  body:has(#learn-title) .voice-analysis-list,
+  body:has(#learn-title) .job-analysis-list,
+  body:has(#learn-title) .deepfake-analysis-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  body:has(#learn-title) .section--page {
+    padding-top: 1.75rem;
   }
 
-  .module--feature .voice-analysis {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ==========================================
-   LESSON 03 — ZOOM & LAYOUT FIX
-   ========================================== */
-
-@media (max-width: 1450px) {
-  .module--feature .module-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+  body:has(#learn-title) .reading-guide-list {
+    grid-template-columns: 1fr;
     gap: 0;
   }
 
-  .module--feature .module-body > * {
-    grid-column: 1 / -1;
-    min-width: 0;
+  body:has(#learn-title) .reading-guide-list li {
+    padding: .8rem .35rem;
   }
 
-  .module--feature .specimen--voice {
-    width: 100%;
-    max-width: 64ch;
-    margin-top: 1rem;
+  body:has(#learn-title) .module {
+    padding-block: 2.8rem;
   }
 
-  .module--feature .voice-analysis {
-    grid-column: 1 / -1;
-    margin-top: 1.5rem;
+  body:has(#learn-title) .module .takeaway,
+  body:has(#learn-title) .lesson-continue {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  body:has(#learn-title) .page-head h1 {
+    font-size: clamp(2rem, 9vw, 2.55rem);
+  }
+
+  body:has(#learn-title) .module .specimen figcaption {
+    padding: .8rem;
+    font-size: .65rem;
+  }
+
+  body:has(#learn-title) .module .flags li {
+    padding-right: 0;
   }
 }
