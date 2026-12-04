@@ -692,6 +692,20 @@
   /* ------------------------------------------------------------------ */
   /* Ship destruction / damage                                           */
   /* ------------------------------------------------------------------ */
+  function saveProgress(waveClearedOverride) {
+    if (!window.aikidoProgress || waveIndex <= 0) return;
+    const cleared =
+      typeof waveClearedOverride === "number"
+        ? waveClearedOverride
+        : Math.max(0, waveIndex - 1);
+    window.aikidoProgress.recordInterceptor({
+      score,
+      waveCleared: cleared,
+      bestWave: waveIndex,
+      completed: cleared >= 4,
+    });
+  }
+
   function destroyShip(s, opts) {
     opts = opts || {};
     if (s.dead) return;
@@ -700,6 +714,7 @@
     const bonus = (s.boss ? 250 : 60) + combo * 4;
     score += bonus;
     intercepted++;
+    saveProgress();
     if (opts.giveCharge) {
       charge = clamp(charge + (s.boss ? 25 : 12), 0, 100);
     }
@@ -1163,14 +1178,7 @@
   function openCheckpoint(afterWave) {
     if (state !== "playing") return;
     const clearedWave = afterWave - 1;
-    if (window.aikidoProgress) {
-      window.aikidoProgress.recordInterceptor({
-        score,
-        waveCleared: clearedWave,
-        bestWave: clearedWave,
-        completed: clearedWave >= 4,
-      });
-    }
+    saveProgress(clearedWave);
     state = "checkpoint";
     ckPendingWave = afterWave;
     ckCurrent = getCheckpoint(afterWave - 1);
@@ -1231,6 +1239,7 @@
     }
 
     els.ckExplain.textContent = ckCurrent.explain;
+    saveProgress(Math.max(0, ckPendingWave - 1));
     els.ckResult.hidden = false;
     if (correct) {
       els.ckNextBtn.hidden = false;
@@ -1352,14 +1361,7 @@
 
   function gameOver() {
     state = "gameover";
-    if (window.aikidoProgress) {
-      window.aikidoProgress.recordInterceptor({
-        score,
-        waveCleared: Math.max(0, waveIndex - 1),
-        bestWave: waveIndex,
-        completed: waveIndex > 4,
-      });
-    }
+    saveProgress();
     els.ck.hidden = true;
     els.pauseBtn.disabled = true;
     els.restartBtn.disabled = false;
@@ -1373,6 +1375,8 @@
     els.over.hidden = false;
     updateHUD();
   }
+
+  window.addEventListener("pagehide", () => saveProgress());
 
   /* ------------------------------------------------------------------ */
   /* Input wiring                                                        */

@@ -653,6 +653,16 @@
   /* HUD + panels                                                       */
   /* ------------------------------------------------------------------ */
 
+  function saveProgress() {
+    if (!window.aikidoProgress) return;
+    window.aikidoProgress.recordVerifyChain({
+      score,
+      stage,
+      checks: safeCount,
+      completed: stage >= 6,
+    });
+  }
+
   function updateHud() {
     scoreEl.textContent = String(score);
     bestEl.textContent = String(best);
@@ -841,26 +851,12 @@
       addLog("safe", entity.label, "+100 · quiz passed", entity.lesson);
       checkStageUp();
       spawnFood();
-      if (window.aikidoProgress) {
-        window.aikidoProgress.recordVerifyChain({
-          score,
-          stage,
-          checks: safeCount,
-          completed: stage >= 6,
-        });
-      }
+      saveProgress();
       updateHud();
     } else {
       // Wrong answer costs marks and a chain segment (or a shield at min length).
       score -= 60;
-      if (window.aikidoProgress) {
-        window.aikidoProgress.recordVerifyChain({
-          score,
-          stage,
-          checks: safeCount,
-          completed: stage >= 6,
-        });
-      }
+      saveProgress();
       addTrap();
       if (snake.length > 3) {
         snake.pop();
@@ -956,6 +952,7 @@
     if (eatsBonus) {
       score += 250;
       best = Math.max(best, score);
+      saveProgress();
       chimeBonus();
       let clearedText =
         "You spotted the red flag — the board is already clear of scam traps.";
@@ -1295,14 +1292,7 @@
   function gameOver() {
     phase = "over";
     best = Math.max(best, score);
-    if (window.aikidoProgress) {
-      window.aikidoProgress.recordVerifyChain({
-        score,
-        stage,
-        checks: safeCount,
-        completed: stage >= 6,
-      });
-    }
+    saveProgress();
     chimeOver();
     updateHud();
     showOverlay("over");
@@ -1310,6 +1300,8 @@
     debriefWrap.hidden = false;
     toggleBtn.textContent = "Start Run";
   }
+
+  window.addEventListener("pagehide", saveProgress);
 
   /* ------------------------------------------------------------------ */
   /* Main loop                                                          */

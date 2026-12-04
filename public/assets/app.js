@@ -196,6 +196,7 @@
     };
 
     renderHub();
+    window.addEventListener("pageshow", renderHub);
 
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
