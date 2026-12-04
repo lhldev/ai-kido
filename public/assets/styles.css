@@ -4320,7 +4320,8 @@ body:has(#learn-title) .page-head .kicker {
 
 body:has(#learn-title) .page-head h1 {
   max-width: 17ch;
-  margin-inline: auto;
+  margin-inline: 0;
+  text-align: left;
   font-size: clamp(2.35rem, 4.8vw, 4rem);
   line-height: 1.09;
   text-wrap: balance;
@@ -4351,6 +4352,7 @@ body:has(#learn-title) .reading-guide .module-kicker {
 
 body:has(#learn-title) .reading-guide h2 {
   margin: 0;
+  text-align: left;
   font-size: clamp(1.55rem, 2.7vw, 2rem);
   line-height: 1.18;
 }
@@ -4431,8 +4433,10 @@ body:has(#learn-title) .module h2 {
 }
 
 body:has(#learn-title) .module h2 {
-  max-width: 24ch;
+  width: min(100%, 680px);
+  max-width: 680px;
   margin-inline: auto;
+  text-align: left;
   font-size: clamp(1.9rem, 3vw, 2.65rem);
   line-height: 1.15;
   text-wrap: balance;
@@ -4500,10 +4504,14 @@ body:has(#learn-title) .module .specimen--protection {
 
 /* Center the illustration headings and captions, not the actual messages. */
 body:has(#learn-title) .specimen--ai-overview > .module-kicker,
-body:has(#learn-title) .specimen--ai-overview > h3,
-body:has(#learn-title) .specimen--protection > .module-kicker,
-body:has(#learn-title) .specimen--protection > h3 {
+body:has(#learn-title) .specimen--protection > .module-kicker {
   text-align: center;
+}
+
+/* Heading text reads from the left edge of its centered specimen. */
+body:has(#learn-title) .specimen--ai-overview > h3,
+body:has(#learn-title) .specimen--protection > h3 {
+  text-align: left;
 }
 
 body:has(#learn-title) .ai-scam-step {
@@ -4600,6 +4608,14 @@ body:has(#learn-title) .module .job-analysis-intro,
 body:has(#learn-title) .module .deepfake-analysis-intro {
   max-width: 58ch;
   margin-inline: auto;
+}
+
+/* Only semantic analysis headings are left-aligned. */
+body:has(#learn-title) .module .specimen-analysis h3,
+body:has(#learn-title) .module .voice-analysis h3,
+body:has(#learn-title) .module .job-analysis h3,
+body:has(#learn-title) .module .deepfake-analysis h3 {
+  text-align: left;
 }
 
 /* Warnings inside analysis columns remain left-aligned for scanning. */
@@ -4713,3 +4729,156 @@ body:has(#learn-title) .actions {
     padding-right: 0;
   }
 }
+
+/* Safety comparison headings: left-aligned, with centered panels unchanged. */
+body:has(#learn-title) .module .protection-panel h4 {
+  text-align: left;
+}
+
+/* LEARN — LEFT-ALIGNED LESSON HEADERS */
+
+/* Large lesson numbers: 01, 02, 03... */
+body:has(#learn-title) .modules > .module > .module-num {
+  text-align: left;
+  justify-self: start;
+  width: 100%;
+}
+
+/* Small lesson category headings */
+body:has(#learn-title) .module-body > .module-kicker,
+body:has(#learn-title) .module-main > .module-kicker {
+  text-align: left;
+}
+
+/* Keep lesson titles left-aligned */
+body:has(#learn-title) .module h2 {
+  text-align: left;
+}
+
+/* ==========================================
+   LEARN — CONSISTENT LEFT-ALIGNED TEXT
+   ========================================== */
+
+/* Large lesson number */
+body:has(#learn-title) .module-num {
+  text-align: left !important;
+  justify-self: start;
+}
+
+/* Lesson category, title and description */
+body:has(#learn-title) .module .module-kicker,
+body:has(#learn-title) .module h2,
+body:has(#learn-title) .module .module-text {
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  justify-self: start;
+}
+
+/* Descriptions start at the same edge as titles */
+body:has(#learn-title) .module .module-text {
+  width: 100%;
+  max-width: 64ch;
+}
+
+/* Yellow numbered stage labels */
+body:has(#learn-title) .module .lesson-stage {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  justify-self: start !important;
+}
+
+/* Keep the lesson content area full-width */
+body:has(#learn-title) .module-body,
+body:has(#learn-title) .module-main {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Keep scenario cards centered */
+body:has(#learn-title) .module .specimen {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ==========================================
+   CENTER HEADINGS INSIDE SCENARIO CARDS
+   ========================================== */
+
+body:has(#learn-title) .module
+:is(
+  .specimen,
+  .specimen-analysis,
+  .voice-analysis,
+  .job-analysis,
+  .deepfake-analysis
+) > :is(.module-kicker, h3) {
+  width: 100%;
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* ==========================================
+   LEARN PAGE — CENTERED INTRODUCTION
+   ========================================== */
+
+/* Center the main page heading */
+body:has(#learn-title) .page-head {
+  width: 100%;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+/* Center "THE PATTERNS" */
+body:has(#learn-title) .page-head .kicker {
+  justify-content: center;
+}
+
+/* Center "Six lessons. Sharper scam instincts." */
+body:has(#learn-title) #learn-title {
+  text-align: center !important;
+  text-wrap: balance;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Center the description below the title */
+body:has(#learn-title) .page-head .lead {
+  text-align: center !important;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Center "A QUICK GUIDE" */
+body:has(#learn-title) .reading-guide > .module-kicker {
+  text-align: center !important;
+}
+
+/* Center "Your guide to spotting scams" */
+body:has(#learn-title) .reading-guide h2 {
+  text-align: center !important;
+}
+
+/* Balanced decorative lines around THE PATTERNS */
+
+body:has(#learn-title) .page-head .kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+body:has(#learn-title) .page-head .kicker::before,
+body:has(#learn-title) .page-head .kicker::after {
+  content: "";
+  display: block;
+  flex: 0 0 36px;
+  height: 1px;
+  background: var(--rule-strong);
+}
+
