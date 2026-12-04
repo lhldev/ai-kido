@@ -4131,3 +4131,80 @@ body:has(#learn-title) .actions { justify-content: center; }
   }
   body:has(#learn-title) .module .flags li { padding-right: 0; }
 }
+
+/* ========================================================================
+   LEARN — CLICKABLE PATHWAY INDICATOR
+   Native button: visible hover/focus states and comfortable touch target.
+   ======================================================================== */
+
+body:has(#learn-title) button.nav-pathway {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 0;
+  cursor: pointer;
+  font: 500 0.75rem/1.3 var(--font-mono);
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+
+body:has(#learn-title) button.nav-pathway:hover {
+  border-color: var(--ink);
+  background: var(--marker);
+}
+
+body:has(#learn-title) button.nav-pathway:focus-visible {
+  outline: 3px solid var(--stamp);
+  outline-offset: 3px;
+}
+
+body:has(#learn-title) .nav-pathway-chevron {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+body:has(#learn-title) .pathway-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+body:has(#learn-title) #cancel-pathway {
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 1rem/1.3 var(--font-body);
+  cursor: pointer;
+}
+
+body:has(#learn-title) #cancel-pathway[hidden] {
+  display: none;
+}
+
+body:has(#learn-title) #cancel-pathway:hover {
+  border-color: var(--ink);
+  background: var(--marker);
+}
+
+body:has(#learn-title) #cancel-pathway:focus-visible {
+  outline: 3px solid var(--stamp);
+  outline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  body:has(#learn-title) button.nav-pathway {
+    min-height: 44px;
+    margin-bottom: 8px;
+    padding: 9px 11px;
+    font-size: 0.7rem;
+  }
+}

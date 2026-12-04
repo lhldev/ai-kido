@@ -26,10 +26,11 @@
 <a aria-current="page" href="/learn">Learn</a>
 <a href="/game">Game</a>
 <a href="/about">About</a>
-<span aria-label="Current learning pathway: General" class="nav-pathway">
+<button aria-controls="pathway-modal" aria-haspopup="dialog" aria-label="Current learning pathway: General. Activate to change it." class="nav-pathway" id="nav-pathway-trigger" title="Change learning pathway" type="button">
 <span aria-hidden="true" class="nav-pathway-dot"></span>
 <span id="nav-pathway-label">GENERAL</span>
-</span>
+<span aria-hidden="true" class="nav-pathway-chevron"></span>
+</button>
 </nav>
 </div>
 </header>
@@ -664,12 +665,7 @@
 </nav>
 </div>
 </footer>
-<!-- Button to change the learning pathway -->
-<div class="pathway-settings">
-<button id="change-pathway" type="button">
-    Change Learning Pathway
-  </button>
-</div>
+<!-- Pathway settings are now accessible from the navigation badge. -->
 <!-- Learning Pathway Selection -->
 <dialog aria-labelledby="pathway-title" id="pathway-modal">
 <h2 id="pathway-title">
@@ -694,9 +690,10 @@
       </span>
 </button>
 </div>
-<button id="skip-pathway" type="button">
-    Skip for now
-  </button>
+<div class="pathway-dialog-actions">
+<button id="skip-pathway" type="button">Skip for now</button>
+<button id="cancel-pathway" type="button" hidden>Keep current pathway</button>
+</div>
 </dialog>
 <script defer="" src="/assets/learn-pathway.js"></script>
 <script defer="" src="/assets/app.js"></script>

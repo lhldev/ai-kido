@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const modal = document.getElementById("pathway-modal");
   const changeButton = document.getElementById("change-pathway");
+  const navPathwayButton = document.getElementById("nav-pathway-trigger");
+  const cancelButton = document.getElementById("cancel-pathway");
   const studentButton = document.getElementById("student-pathway");
   const olderButton = document.getElementById("elderly-pathway");
   const skipButton = document.getElementById("skip-pathway");
@@ -31,8 +33,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (indicator) {
       indicator.setAttribute(
         "aria-label",
-        `Current learning pathway: ${displayName}`
+        `Current learning pathway: ${displayName}. Activate to change it.`
       );
+      indicator.setAttribute("title", `Change learning pathway (currently ${displayName})`);
     }
   }
 
@@ -145,19 +148,17 @@ button: "Verify Account"
       ]
     },
 
-    
-older: {
-  sender: "Investment Opportunity Centre",
-  handle: "@investment.offer.example",
-  message:
-    "Good afternoon! You've been invited to join an exclusive investment programme. Earn guaranteed returns of 20% every month with zero risk. Start with just RM500 to activate your investment account. Limited places available — join today!",
-  highlights: [
-    "guaranteed returns of 20% every month",
-    "Start with just RM500",
-    "Limited places available"
-  ]
-}
-
+    older: {
+      sender: "Home Career Recruitment",
+      handle: "@home.career.example",
+      message:
+        "Hello! We are offering flexible work-from-home opportunities. Earn RM3,000 monthly for simple online tasks. To activate your position, pay a RM60 processing fee first. Offer closes today!",
+      highlights: [
+        "Earn RM3,000 monthly",
+        "pay a RM60 processing fee",
+        "Offer closes today"
+      ]
+    }
   };
 
 
@@ -166,110 +167,6 @@ older: {
     const content = jobContent[pathway];
 
     if (!content) return;
-
-    // Personalize Lesson 04's explanation and warning signs.
-    const lessonText = {
-      student: {
-        description:
-          "Fake job offers often arrive through social media or messaging apps. Scammers promise easy work and high earnings, then request an upfront payment or access to your bank account.",
-        flags: [
-          ["Pay a registration fee", " before you can start working."],
-          ["Unverified recruiters", " contact you through messaging apps without providing legitimate company details."],
-          ["Urgent job offers", " pressure you to accept without checking the employer."]
-        ]
-      },
-
-      older: {
-        description:
-          "Investment scams may promise unusually high profits with little or no risk. Scammers impersonate financial organizations and pressure people to transfer money before verifying whether the opportunity is genuine.",
-        flags: [
-          ["Guaranteed high returns", " with little or no investment risk."],
-          ["Unverified investment companies", " provide no reliable evidence of their legitimacy."],
-          ["Pressure to invest immediately", " before you can independently check the offer."]
-        ]
-      }
-    };
-
-    const selectedLesson = lessonText[pathway];
-    const description = document.getElementById("job-description");
-    const flags = document.querySelectorAll("#job-flags li");
-
-    if (selectedLesson) {
-      if (description) {
-        description.textContent = selectedLesson.description;
-      }
-
-      flags.forEach((flag, index) => {
-        const parts = selectedLesson.flags[index];
-        if (!parts) return;
-
-        const mark = document.createElement("mark");
-        mark.textContent = parts[0];
-
-        flag.replaceChildren(
-          mark,
-          document.createTextNode(parts[1])
-        );
-      });
-
-    // Update Lesson 04's safety advice and analysis.
-    const safetyContent = {
-      student: {
-        check:
-          "Never pay to start a job. Verify the employer and never lend your bank account to someone else.",
-        explanations: [
-          "Unusually high earnings for simple tasks should be verified independently.",
-          "Legitimate employers should not require an upfront payment to secure a job.",
-          "Pressure to apply immediately can stop you from checking whether the employer is genuine."
-        ]
-      },
-
-      older: {
-        check:
-          "Never invest based on guaranteed-return claims. Verify the company independently before transferring money.",
-        explanations: [
-          "Promises of guaranteed high returns with zero risk are a major investment scam warning sign.",
-          "Requests to transfer an initial deposit to an unverified organization can put your savings at risk.",
-          "Limited-time investment offers pressure you to send money before checking the facts."
-        ]
-      }
-    };
-
-    const safety = safetyContent[pathway];
-
-    if (safety) {
-      const takeaway = document.querySelector(
-        "#lesson-job .takeaway"
-      );
-
-      if (takeaway) {
-        const label = takeaway.querySelector(".takeaway-label");
-        takeaway.replaceChildren();
-
-        if (label) {
-          takeaway.appendChild(label);
-        }
-
-        takeaway.appendChild(
-          document.createTextNode(" " + safety.check)
-        );
-      }
-
-      const analysisItems = document.querySelectorAll(
-        ".job-analysis-list li"
-      );
-
-      analysisItems.forEach((item, index) => {
-        const explanation = item.querySelector("p");
-
-        if (explanation && safety.explanations[index]) {
-          explanation.textContent = safety.explanations[index];
-        }
-      });
-    }
-
-    }
-
 
     const sender = document.getElementById("job-sender");
     const handle = document.getElementById("job-handle");
@@ -326,21 +223,6 @@ older: {
     message.replaceChildren(...nodes);
 
     // Match each analysis point to highlighted evidence.
-
-    // Match analysis headings to the selected pathway.
-    const analysisTitles = {
-      student: [
-        "Unverified earnings",
-        "Upfront payment",
-        "Artificial urgency"
-      ],
-      older: [
-        "Unrealistic returns",
-        "Suspicious investment deposit",
-        "Pressure to invest"
-      ]
-    };
-
     const analysisHeadings = document.querySelectorAll(
       ".job-analysis-list li strong"
     );
@@ -352,7 +234,6 @@ older: {
     analysisHeadings.forEach((heading, index) => {
       // Remove the previous quote when switching pathways.
       heading.querySelector(".analysis-evidence")?.remove();
-      heading.textContent = analysisTitles[pathway][index];
 
       const phrase = highlightedPhrases[index];
       if (!phrase) return;
@@ -513,6 +394,7 @@ quoteElement.replaceChildren(...parts);
     heading.appendChild(quote);
   });
 }
+
 function updateProtectionLesson(pathway) {
   const content = {
     student: {
@@ -574,42 +456,9 @@ function updateProtectionLesson(pathway) {
 
   const flags = document.querySelectorAll("#protection-flags li");
 
-  
-const protectionHighlights = {
-  student: [
-    "Unexpected login alerts",
-    "Never share passwords",
-    "suspicious links"
-  ],
-  older: [
-    "act immediately",
-    "banking PINs",
-    "asking for money"
-  ]
-};
-
-flags.forEach((flag, index) => {
-  const text = selected.flags[index];
-  const phrase = protectionHighlights[pathway][index];
-  const start = text.toLowerCase().indexOf(
-    phrase.toLowerCase()
-  );
-
-  if (start === -1) {
-    flag.textContent = text;
-    return;
-  }
-
-  const mark = document.createElement("mark");
-  mark.textContent = text.slice(start, start + phrase.length);
-
-  flag.replaceChildren(
-    document.createTextNode(text.slice(0, start)),
-    mark,
-    document.createTextNode(text.slice(start + phrase.length))
-  );
-});
-
+  flags.forEach((flag, index) => {
+    flag.textContent = selected.flags[index];
+  });
 
   const takeaway = document.getElementById("protection-takeaway");
 
@@ -646,10 +495,6 @@ flags.forEach((flag, index) => {
     item.textContent = selected.safe[index];
   });
 }
-
-
-
-
 
   function updateVoiceLesson(pathway) {
     const content = voiceContent[pathway];
@@ -850,8 +695,10 @@ highlightText(link, content.link);
     console.warn("Browser storage unavailable:", error);
   }
 
-  // Only show the pop-up if no pathway has been selected.
+  // First visit: show the pathway chooser without a redundant Cancel option.
   if (!["student", "older", "skipped"].includes(savedPathway)) {
+    if (cancelButton) cancelButton.hidden = true;
+    skipButton.textContent = "Skip for now";
     modal.showModal();
   }
 
@@ -865,7 +712,7 @@ highlightText(link, content.link);
     updateDeepfakeLesson(savedPathway);
     updateProtectionLesson(savedPathway);
   }
-  updateNavPathway(localStorage.getItem(storageKey));
+  updateNavPathway(savedPathway);
 
 
   
@@ -917,12 +764,18 @@ if (pathway === "skipped") {
   });
 
 
-  // Let visitors change their learning pathway.
-  if (changeButton) {
-    changeButton.addEventListener("click", () => {
-      modal.showModal();
-    });
+  // Reuse the same chooser from the clickable pathway badge in the top nav.
+  function openPathwayChooser() {
+    if (modal.open) return;
+    if (cancelButton) cancelButton.hidden = false;
+    skipButton.textContent = "Switch to General";
+    modal.showModal();
   }
+
+  navPathwayButton?.addEventListener("click", openPathwayChooser);
+  // Keep compatibility in case another page/template still uses the old control.
+  changeButton?.addEventListener("click", openPathwayChooser);
+  cancelButton?.addEventListener("click", () => modal.close());
 
 });
 
