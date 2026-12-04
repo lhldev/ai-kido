@@ -39,24 +39,37 @@
     }
 
     .fd-verdict-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      justify-items: center;
+      gap: 0.3rem;
       min-height: 52px;
       padding: 0.85rem 1rem;
       background: var(--paper);
       border: 1px solid var(--rule-strong);
       border-radius: 0;
-      font-family: var(--font-sans);
-      font-size: 1.0625rem;
-      font-weight: 600;
       color: var(--ink);
       cursor: pointer;
+      text-align: center;
       transition: border-color var(--ease), background-color var(--ease);
     }
 
-    .fd-verdict-btn--scam { border-top: 3px solid var(--stamp); }
-    .fd-verdict-btn--legit { border-top: 3px solid var(--game); }
+    .fd-verdict-btn--flag { border-top: 3px solid var(--stamp); }
+    .fd-verdict-btn--clear { border-top: 3px solid var(--game); }
+
+    .fd-verdict-main {
+      font-family: var(--font-body);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .fd-verdict-sub {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
 
     .fd-verdict-btn:hover:not(:disabled) {
       border-color: var(--ink);
@@ -80,6 +93,12 @@
       background: var(--stamp);
       border-color: var(--stamp);
       color: var(--surface);
+    }
+
+    .fd-verdict-btn.is-chosen-correct .fd-verdict-sub,
+    .fd-verdict-btn.is-chosen-wrong .fd-verdict-sub {
+      color: inherit;
+      opacity: 0.85;
     }
 
     @media (max-width: 720px) {
@@ -113,14 +132,14 @@
         <div class="layout">
           <div class="rail">
             <p class="rail-label">Game 01 / Desk</p>
-            <p class="rail-note">5 quick cases. Check the clues and pick Scam or Safe.</p>
+            <p class="rail-note">5 cases. Inspect the evidence, then triage: flag the scams, clear the genuine ones. Wrong calls cost marks and lives.</p>
           </div>
 
           <div class="content">
             <header class="page-head">
               <p class="kicker">Game 01 · Scam or Safe</p>
               <h1 id="g1-page-title">Field Desk</h1>
-              <p class="lead">Listen to the audio, check the website or message, and decide if each case is an AI scam or safe.</p>
+              <p class="lead">Not every message on the desk is a scam. Inspect the evidence, then call it: <strong>flag</strong> the possible scams, or <strong>clear</strong> the genuine ones beyond reasonable doubt. Wrong calls deduct marks and cost lives — spamming one verdict loses the shift.</p>
               <div class="actions">
                 <a class="btn" href="/game">← All games</a>
                 <a class="btn" href="/game/interceptor">Game 02: Scam Interceptor →</a>
@@ -144,11 +163,15 @@
               <ol class="annotations">
                 <li>
                   <span class="ann-num" aria-hidden="true">01</span>
-                  <p><strong>Voice &amp; video.</strong> Always call family back on their real saved number.</p>
+                  <p><strong>Voice &amp; video.</strong> A perfect clone of a face or voice proves nothing. Always call family back on their real saved number.</p>
                 </li>
                 <li>
                   <span class="ann-num" aria-hidden="true">02</span>
-                  <p><strong>Sites &amp; links.</strong> Type bank web addresses yourself—never click links in ads or texts.</p>
+                  <p><strong>Sites &amp; links.</strong> Read the domain right to left — the real name sits just before the first slash. Type it yourself.</p>
+                </li>
+                <li>
+                  <span class="ann-num" aria-hidden="true">03</span>
+                  <p><strong>Scoring.</strong> Evidence-backed calls earn +125, blind calls only +75, wrong calls −50 and a life. Flag and clear both — the desk mixes genuine notices with AI scams.</p>
                 </li>
               </ol>
             </div>
@@ -176,6 +199,6 @@
   </footer>
 
   <script src="/assets/app.js" defer></script>
-  <script src="/assets/game-field-desk.js?v=3" defer></script>
+  <script src="/assets/game-field-desk.js?v=4" defer></script>
 </body>
 </html>

@@ -267,6 +267,122 @@
       line-height: 1.05;
     }
 
+    /* Security Checkpoint modal — compact so it fits the stage height
+       without scrolling on desktop or mobile. */
+    .interceptor-modal--checkpoint {
+      max-width: 34rem;
+    }
+
+    .interceptor-modal--checkpoint h2 {
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      margin-bottom: 0.35rem;
+    }
+
+    .interceptor-ck-scenario {
+      font-size: 1.0625rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .interceptor-ck-answers {
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+
+    .interceptor-ck-btn {
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      min-height: 44px;
+      padding: 0.4rem 0.7rem;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 1.0625rem;
+      line-height: 1.3;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--ease), color var(--ease);
+    }
+
+    .interceptor-ck-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .interceptor-ck-btn:disabled {
+      cursor: default;
+    }
+
+    .interceptor-ck-btn.ck-ok {
+      background: var(--marker);
+      border-color: var(--stamp);
+    }
+
+    .interceptor-ck-btn.ck-ok:hover {
+      background: var(--marker);
+      color: var(--ink);
+    }
+
+    .interceptor-ck-btn.ck-bad {
+      background: var(--stamp);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .interceptor-ck-btn.ck-bad:hover {
+      background: var(--stamp);
+      color: var(--paper);
+    }
+
+    .interceptor-ck-btn.ck-dim {
+      opacity: 0.55;
+    }
+
+    .interceptor-ck-key {
+      flex: none;
+      padding: 0.05rem 0.4rem;
+      border: 1px solid currentColor;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .interceptor-ck-result {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .interceptor-ck-verdict {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .interceptor-ck-verdict--ok {
+      color: var(--game);
+    }
+
+    .interceptor-ck-verdict--bad {
+      color: var(--stamp);
+    }
+
+    .interceptor-ck-explain {
+      margin-top: 0.3rem;
+      font-size: 1.0625rem;
+      line-height: 1.45;
+    }
+
+    .interceptor-modal--checkpoint .actions {
+      margin-top: 0.8rem;
+    }
+
     /* Controls & Mobile Typing Deck below canvas */
     .interceptor-deck {
       display: grid;
@@ -441,6 +557,19 @@
     }
 
     @media (max-width: 540px) {
+      .interceptor-modal--checkpoint {
+        padding: 0.75rem;
+      }
+
+      .interceptor-ck-answers {
+        gap: 0.35rem;
+        margin-top: 0.5rem;
+      }
+
+      .interceptor-ck-btn {
+        padding: 0.3rem 0.55rem;
+      }
+
       .interceptor-key-legend {
         grid-template-columns: 1fr;
       }
@@ -525,6 +654,10 @@
                 <li>
                   <span class="ann-num" aria-hidden="true">02</span>
                   <p><strong>Wave 3–4+:</strong> Mirror sites (<span class="mono">MIRROR</span>, <span class="mono">WHOIS</span>), fake permits, and Boss swarms. Charge <strong>997 Blast</strong> to clear the screen.</p>
+                </li>
+                <li>
+                  <span class="ann-num" aria-hidden="true">03</span>
+                  <p><strong>Security Checkpoints:</strong> every cleared wave gates on one scenario question from the workshop lessons — voice clones, mirror domains, TAC traps, Semak Mule, NSRC 997. Correct: bonus marks and a full 997 charge. Wrong: lost marks, a lost shield, and penalty drones.</p>
                 </li>
               </ol>
             </div>

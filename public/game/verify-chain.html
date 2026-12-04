@@ -205,25 +205,39 @@
     }
 
     .vc-swatch {
-      display: inline-block;
-      width: 0.8rem;
-      height: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.9rem;
+      height: 0.9rem;
       border: 1px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      line-height: 1;
     }
 
     .vc-swatch--safe {
       background: var(--game);
       border-color: var(--game);
+      color: var(--paper);
     }
 
     .vc-swatch--trap {
       background: var(--stamp);
       border-color: var(--stamp);
+      color: var(--paper);
+    }
+
+    .vc-swatch--decoy {
+      background: var(--game);
+      border-color: var(--game);
+      color: var(--paper);
     }
 
     .vc-swatch--bonus {
       background: var(--marker);
       border-color: var(--ink);
+      color: var(--ink);
     }
 
     .vc-controls-bar {
@@ -416,6 +430,143 @@
       display: none;
     }
 
+    /* Verification gate (scenario quiz) — a fixed panel over the board,
+       scrolls only when the viewport is genuinely too short. */
+    .vc-overlay--quiz {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      padding: 1.25rem;
+      background: rgba(247, 243, 234, 0.96);
+      overflow-y: auto;
+    }
+
+    .vc-quiz-card {
+      width: 100%;
+      max-width: 34rem;
+      margin: auto;
+      padding: 1.35rem 1.5rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      border-top: 3px solid var(--game);
+    }
+
+    .vc-quiz-title {
+      font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+      margin-bottom: 0.55rem;
+    }
+
+    .vc-quiz-text {
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+
+    .vc-quiz-options {
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .vc-quiz-opt {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color var(--ease), border-color var(--ease);
+    }
+
+    .vc-quiz-opt:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .vc-quiz-opt:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .vc-quiz-opt-num {
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--game);
+    }
+
+    .vc-quiz-opt-text {
+      font-size: 1.0625rem;
+      line-height: 1.45;
+    }
+
+    .vc-quiz-opt--correct {
+      border-color: var(--game);
+      background: var(--surface);
+      border-left: 3px solid var(--game);
+    }
+
+    .vc-quiz-opt--correct .vc-quiz-opt-num {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .vc-quiz-opt--wrong {
+      border-color: var(--stamp);
+      background: var(--paper);
+      border-left: 3px solid var(--stamp);
+    }
+
+    .vc-quiz-opt--wrong .vc-quiz-opt-num {
+      color: var(--stamp);
+      font-weight: 700;
+    }
+
+    .vc-quiz-feedback {
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .vc-quiz-feedback[hidden] {
+      display: none;
+    }
+
+    .vc-quiz-feedback--wrong {
+      border-top-color: var(--stamp);
+    }
+
+    .vc-quiz-verdict {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--game);
+      margin-bottom: 0.35rem;
+    }
+
+    .vc-quiz-feedback--wrong .vc-quiz-verdict {
+      color: var(--stamp);
+    }
+
+    .vc-quiz-takeaway {
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--marker);
+      padding: 0.55rem 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .vc-quiz-feedback .vc-ctrl-btn {
+      min-width: 8.5rem;
+    }
+
     @media (max-width: 1023px) {
       .vc-workspace {
         grid-template-columns: 1fr;
@@ -471,14 +622,14 @@
         <div class="layout">
           <div class="rail">
             <p class="rail-label">Game 03 / Grid</p>
-            <p class="rail-note">Arrows, WASD, swipe, or D-pad. Eat teal checks; dodge red traps.</p>
+            <p class="rail-note">Arrows, WASD, swipe, or D-pad. Every check opens a hard verification gate — read the grid, answer correctly, lose marks when you don't.</p>
           </div>
 
           <div class="content">
             <header class="page-head">
               <p class="kicker">Game 03 · Verification Snake</p>
               <h1 id="g3-page-title">Verify Chain</h1>
-              <p class="lead">Collect real safety habits (<span class="mono">CALL 997</span>, <span class="mono">SEMAK MULE</span>, <span class="mono">TYPE URL</span>, <span class="mono">CALLBACK</span>) and dodge AI scam traps.</p>
+              <p class="lead">Chain real safety habits (<span class="mono">CALLBACK</span>, <span class="mono">SEMAK MULE</span>, <span class="mono">TYPE URL</span>, <span class="mono">CALL 997</span>) — eat a teal check to answer a hard quiz and grow your chain, while dodging red scam traps.</p>
               <div class="actions">
                 <a class="btn" href="/game">← All games</a>
                 <a class="btn" href="/game/field-desk">← Game 01: Field Desk</a>
@@ -502,11 +653,11 @@
               <ol class="annotations">
                 <li>
                   <span class="ann-num" aria-hidden="true">01</span>
-                  <p><strong>Teal nodes:</strong> Safety checks (<span class="mono">CALLBACK</span>, <span class="mono">TYPE URL</span>, <span class="mono">SEMAK MULE</span>, <span class="mono">CALL 997</span>) grow your chain.</p>
+                  <p><strong>Teal ✓ nodes:</strong> safety checks (<span class="mono">CALLBACK</span>, <span class="mono">TYPE URL</span>, <span class="mono">SEMAK MULE</span>, <span class="mono">CALL 997</span>). Eat one and answer its verification gate to lock in the points and grow your chain.</p>
                 </li>
                 <li>
                   <span class="ann-num" aria-hidden="true">02</span>
-                  <p><strong>Red traps &amp; Yellow flags:</strong> Dodge <span class="mono">VOICE CLONE</span> or <span class="mono">MIRROR SITE</span>; grab <span class="mono">RED FLAG!</span> to clear a trap.</p>
+                  <p><strong>Red traps:</strong> <span class="mono">VOICE CLONE</span>, <span class="mono">MIRROR SITE</span> and <span class="mono">FAKE TAC</span> cost a shield life immediately on contact. Grab the <span class="mono">RED FLAG!</span> bonus to clear a trap.</p>
                 </li>
               </ol>
             </div>

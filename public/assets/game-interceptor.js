@@ -55,6 +55,100 @@
     { name: "Mirror Sites & Forgeries", words: WAVE_POOL[3], drones: 13, bosses: 0, speed: 42, spawnMs: 1150 }
   ];
 
+  /* ------------------------------------------------------------------ */
+  /* Security Checkpoints — wave-gate scenario questions drawn from     */
+  /* the /learn workshop lessons (AI-kido material). Gating wave N+1    */
+  /* requires answering the checkpoint after wave N. Correct: bonus     */
+  /* marks + full 997 charge. Wrong: lost marks, a shield, and a        */
+  /* penalty drone swarm in the next wave.                               */
+  /* ------------------------------------------------------------------ */
+  const CHECKPOINTS = [
+    {
+      scenario:
+        "An unknown number sends a voice note that sounds exactly like your sister: \"Mak, my phone broke — new number. Quick, read me the TAC code the bank just sent you.\"",
+      answers: [
+        "Read her the code — the voice is really hers",
+        "Ask her to send a selfie to prove it",
+        "Hang up and call her on the number you already have",
+        "Ask the \"bank\" a security question first"
+      ],
+      correct: 2,
+      explain:
+        "A cloned voice takes seconds of audio to fake, and nobody genuine ever needs your TAC read out. Call back on the number you already trust."
+    },
+    {
+      scenario:
+        "A video call shows a \"government officer\" with an ID card: your MyKad was \"misused\" — move your savings to a \"safe account\" within 24 hours or face arrest.",
+      answers: [
+        "Transfer at once — the 24-hour deadline is legal",
+        "Pay a small deposit first while you check",
+        "Refuse — real agencies never demand transfers to a \"safe account\"",
+        "Let the officer move the funds for you"
+      ],
+      correct: 2,
+      explain:
+        "Real agencies and banks never move your money by phone. The \"safe account\" is the scammer's — and a convincing video caller can be a deepfake."
+    },
+    {
+      scenario:
+        "An SMS lands in your real bank's message thread: \"Account SUSPENDED in 30 mins. Verify now: maybank2u-secure1.com-verify.info\". Which signal is strongest?",
+      answers: [
+        "The word SUSPENDED is in capital letters",
+        "The domain is a mirror lookalike, not the bank's real domain",
+        "It arrived in the same thread as genuine bank SMSes",
+        "30 minutes is too short for a bank deadline"
+      ],
+      correct: 1,
+      explain:
+        "Spoofed sender IDs slip fake SMSes into the real thread. What they cannot copy is the bank's genuine domain — type it yourself or use the app."
+    },
+    {
+      scenario:
+        "An \"easy job\" pays RM300 a day for liking videos — after a RM50 activation fee. Then RM3,000 lands in your account and you must forward it on, keeping RM300. The correct read?",
+      answers: [
+        "The fee is normal — payouts unlock after payment",
+        "Wait until the RM3,000 actually arrives",
+        "Forwarding money is normal remote work",
+        "It is a mule scam — real jobs charge no fees and move no strangers' money"
+      ],
+      correct: 3,
+      explain:
+        "Pay-to-work and moving other people's money make you the mule. Check the receiving account on Semak Mule, and walk away."
+    },
+    {
+      scenario:
+        "You just realised the RM1,200 you transferred went to a scammer. What is the correct sequence right now?",
+      answers: [
+        "Wait a day and hope the bank reverses it",
+        "Call 997 (NSRC) now, then your bank's fraud hotline",
+        "Post the scammer's account number on social media",
+        "Demand a refund from the scammer first"
+      ],
+      correct: 1,
+      explain:
+        "Funds move fast — NSRC 997 plus the bank's 24-hour fraud line give the best freeze odds. Never bargain with the scammer."
+    },
+    {
+      scenario:
+        "Your \"school principal's\" number asks parents to bank in RM120, quoting your full name, class and yesterday's absence. What do those personal details prove?",
+      answers: [
+        "Nothing — details can be scraped, and numbers and voices cloned",
+        "The details prove it is really the school",
+        "Caller ID showing the school's number proves it",
+        "Only the school knows your class, so it is safe"
+      ],
+      correct: 0,
+      explain:
+        "Personalised details, caller ID and voices can all be faked or scraped. Verify the channel yourself — call the school's published number."
+    }
+  ];
+
+  const CK_PREFIX = ["PERMIT", "FAKE", "TRAP", "LURE", "MULE"];
+  const CK_BONUS = 400;
+  const CK_PENALTY = 150;
+  const CK_SWARM_DRONES = 3;
+  const CK_SWARM_SPEED = 0.7;
+
   function getWaveConfig(n) {
     if (n <= 3) return WAVES[n - 1];
     const step = n - 3; // endless escalation past wave 3
@@ -66,6 +160,14 @@
       speed: Math.min(46 + step * 4, 88),
       spawnMs: Math.max(1100 - step * 70, 520)
     };
+  }
+
+  // The checkpoint after wave N gates entry into wave N + 1.
+  // Wave 4 (the first Boss wave) and every later wave keep drawing from
+  // the rotating pool once the six core checkpoints are consumed.
+  function getCheckpoint(afterWave) {
+    if (afterWave < 1) afterWave = 1;
+    return CHECKPOINTS[(afterWave - 1) % CHECKPOINTS.length];
   }
 
   const pad2 = (n) => (n < 10 ? "0" + n : String(n));
@@ -111,12 +213,12 @@
           <p class="interceptor-wave-pill">Wave 01 · Phishing &amp; Urgency</p>
         </div>
         <h2 id="igBriefTitle">Intercept the swarm</h2>
-        <p>Type the word on an incoming drone to shoot it down before it crosses your defence line. You have three shields.</p>
+        <p>Type the word on an incoming drone to shoot it down before it crosses your defence line. Clear a wave and a <strong>Security Checkpoint</strong> locks the radar: answer its scenario question from the workshop lessons to advance. Correct: bonus marks and a full 997 charge. Wrong: lost marks, a shield, and a penalty swarm.</p>
         <div class="interceptor-key-legend">
           <p class="interceptor-key-item"><span class="key-cap">A–Z</span><span>Lock &amp; fire</span></p>
           <p class="interceptor-key-item"><span class="key-cap">Enter</span><span>997 Blast (EMP)</span></p>
           <p class="interceptor-key-item"><span class="key-cap">Esc</span><span>Pause / resume</span></p>
-          <p class="interceptor-key-item"><span class="key-cap">4 Waves</span><span>Phishing → Bosses</span></p>
+          <p class="interceptor-key-item"><span class="key-cap">4 Waves</span><span>Checkpoint gates each wave</span></p>
         </div>
         <div class="actions">
           <button class="btn btn--solid" id="igStartBtn" type="button">Start Interception</button>
@@ -139,6 +241,32 @@
       </div>
     </div>
 
+    <div class="interceptor-overlay" id="igCk" role="dialog" aria-modal="true" aria-labelledby="igCkTitle" hidden>
+      <div class="interceptor-modal interceptor-modal--checkpoint">
+        <div class="interceptor-modal-head">
+          <p class="interceptor-modal-kicker">Wave Gate · Security Checkpoint</p>
+          <p class="interceptor-wave-pill" id="igCkPill">Wave 01</p>
+        </div>
+        <h2 id="igCkTitle">Verify before you advance</h2>
+        <p class="interceptor-ck-scenario" id="igCkScenario">…</p>
+        <div class="interceptor-ck-answers" id="igCkAnswers" role="group"
+          aria-label="Checkpoint answers — press A, B, C or D on the keyboard, or tap an option">
+          <button class="interceptor-ck-btn" type="button" id="igCkA"><span class="interceptor-ck-key" aria-hidden="true">A</span><span class="ig-ck-text"></span></button>
+          <button class="interceptor-ck-btn" type="button" id="igCkB"><span class="interceptor-ck-key" aria-hidden="true">B</span><span class="ig-ck-text"></span></button>
+          <button class="interceptor-ck-btn" type="button" id="igCkC"><span class="interceptor-ck-key" aria-hidden="true">C</span><span class="ig-ck-text"></span></button>
+          <button class="interceptor-ck-btn" type="button" id="igCkD"><span class="interceptor-ck-key" aria-hidden="true">D</span><span class="ig-ck-text"></span></button>
+        </div>
+        <div class="interceptor-ck-result" id="igCkResult" hidden>
+          <p class="interceptor-ck-verdict" id="igCkVerdict">—</p>
+          <p class="interceptor-ck-explain" id="igCkExplain">—</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn--solid" id="igCkNextBtn" type="button" hidden>Launch Next Wave</button>
+          <button class="btn" id="igCkCloseBtn" type="button" hidden>Continue</button>
+        </div>
+      </div>
+    </div>
+
     <div class="interceptor-overlay" id="igOver" role="dialog" aria-modal="true" aria-labelledby="igOverTitle" hidden>
       <div class="interceptor-modal interceptor-modal--gameover">
         <div class="interceptor-modal-head">
@@ -153,6 +281,7 @@
           <div class="interceptor-debrief-stat"><dt>WPM</dt><dd id="igOWpm">0</dd></div>
           <div class="interceptor-debrief-stat"><dt>Accuracy</dt><dd id="igOAcc">0%</dd></div>
           <div class="interceptor-debrief-stat"><dt>Scams Intercepted</dt><dd id="igOInt">0</dd></div>
+          <div class="interceptor-debrief-stat"><dt>Checkpoints</dt><dd id="igOCk">0 / 0</dd></div>
         </dl>
         <p>Remember the drill: hang up, call the real number, and report to <strong>997</strong> the moment money moves.</p>
         <div class="actions">
@@ -218,7 +347,22 @@
     oWave: $("igOWave"),
     oWpm: $("igOWpm"),
     oAcc: $("igOAcc"),
-    oInt: $("igOInt")
+    oInt: $("igOInt"),
+    oCk: $("igOCk"),
+    ck: $("igCk"),
+    ckPill: $("igCkPill"),
+    ckTitle: $("igCkTitle"),
+    ckScenario: $("igCkScenario"),
+    ckAnswers: $("igCkAnswers"),
+    ckA: $("igCkA"),
+    ckB: $("igCkB"),
+    ckC: $("igCkC"),
+    ckD: $("igCkD"),
+    ckResult: $("igCkResult"),
+    ckVerdict: $("igCkVerdict"),
+    ckExplain: $("igCkExplain"),
+    ckNextBtn: $("igCkNextBtn"),
+    ckCloseBtn: $("igCkCloseBtn")
   };
 
   /* ------------------------------------------------------------------ */
@@ -332,7 +476,7 @@
   /* ------------------------------------------------------------------ */
   const view = { W: 0, H: 0, dpr: 1 };
 
-  let state = "briefing"; // briefing | playing | paused | gameover
+  let state = "briefing"; // briefing | playing | paused | checkpoint | gameover
   let ships = [];
   let bolts = [];
   let particles = [];
@@ -345,7 +489,6 @@
   let cfg = null;
   let queue = [];
   let spawnTimer = 0;
-  let interWave = 0;
 
   let score = 0;
   let combo = 0;
@@ -358,6 +501,12 @@
   let borderFlash = 0;
   let shake = 0;
   let hudClock = 0;
+  let ckSolved = 0;
+  let ckFailed = 0;
+  let ckLastCorrect = false;
+  let ckPendingWave = 0; // wave that the open checkpoint gates entry into
+  let ckSwarmActive = false; // penalty swarm live — clear it to advance
+  let ckFatal = false; // wrong answer cost the last shield
 
   /* ------------------------------------------------------------------ */
   /* Canvas sizing                                                       */
@@ -420,16 +569,47 @@
     return entries;
   }
 
+  // A failed Security Checkpoint launches an immediate penalty swarm —
+  // drones injected straight onto the radar, ignoring the spawn queue.
+  function spawnPenaltySwarm() {
+    ckSwarmActive = true;
+    const cfgNext = getWaveConfig(waveIndex + 1);
+    const margin = 60;
+    const width = Math.max(view.W, 320);
+    for (let i = 0; i < CK_SWARM_DRONES; i++) {
+      const word = CK_PREFIX[i % CK_PREFIX.length];
+      const x = margin + ((width - margin * 2) * (i + 0.5)) / CK_SWARM_DRONES;
+      ships.push({
+        x,
+        baseX: x,
+        y: -24 - i * 26,
+        words: [word],
+        wordIdx: 0,
+        typed: 0,
+        boss: false,
+        speed: cfgNext.speed * CK_SWARM_SPEED * rand(0.85, 1.15),
+        phase: rand(0, Math.PI * 2),
+        hitFlash: 0,
+        dead: false
+      });
+    }
+    addPopup(view.W / 2, view.H / 2, "PENALTY SWARM");
+    borderFlash = 0.4;
+    if (!reduced) shake = 6;
+  }
+
   function startWave(n) {
     waveIndex = n;
     cfg = getWaveConfig(n);
     queue = buildQueue(cfg);
     spawnTimer = 500;
-    interWave = 0;
+    ckPendingWave = 0;
+    ckSwarmActive = false;
     const label = "Wave " + pad2(n) + " · " + cfg.name;
     els.wavePill.textContent = label;
     els.hudWave.textContent = pad2(n);
     sound.wave();
+    updateHUD();
   }
 
   function spawn() {
@@ -534,6 +714,7 @@
     s.dead = true;
     shields--;
     combo = 0;
+    charge = 0; // a breach wipes the 997 charge — no free recovery
     const half = shipHalf(s);
     addParticles(s.x, s.y, 16, false);
     addFlash(s.x, s.y, half.w * 2 + 12, half.h * 2 + 12, C.stamp);
@@ -541,6 +722,7 @@
     if (!reduced) shake = 6;
     sound.shield();
     if (lock === s) lock = null;
+    updateHUD();
     if (shields <= 0) {
       gameOver();
     }
@@ -625,10 +807,7 @@
   function update(dt) {
     playMs += dt * 1000;
 
-    if (interWave > 0) {
-      interWave -= dt;
-      if (interWave <= 0) startWave(waveIndex + 1);
-    } else if (queue.length > 0) {
+    if (queue.length > 0) {
       spawnTimer -= dt * 1000;
       if (spawnTimer <= 0) {
         spawn();
@@ -650,9 +829,11 @@
     ships = ships.filter((s) => !s.dead);
     if (lock && lock.dead) lock = null;
 
-    // wave cleared
-    if (state === "playing" && interWave <= 0 && queue.length === 0 && ships.length === 0) {
-      interWave = reduced ? 1.4 : 2.2;
+    // wave cleared — the radar pauses on a Security Checkpoint that gates
+    // entry into the next wave (a cleared penalty swarm advances directly)
+    if (state === "playing" && queue.length === 0 && ships.length === 0) {
+      if (ckSwarmActive) startWave(waveIndex + 1);
+      else openCheckpoint(waveIndex + 1);
     }
 
     for (const b of bolts) b.p += dt / 0.11;
@@ -904,32 +1085,6 @@
     ctx.strokeRect(view.W / 2 - inner / 2, view.H / 2 - inner / 2, inner, inner);
   }
 
-  function drawBanner() {
-    if (interWave <= 0) return;
-    const next = getWaveConfig(waveIndex + 1);
-    const cx = view.W / 2;
-    const cy = view.H / 2;
-    ctx.textAlign = "center";
-    ctx.font = "600 12px " + MONO;
-    ctx.fillStyle = C.game;
-    ctx.fillText("W A V E  " + pad2(waveIndex) + "  C L E A R E D", cx, cy - 34);
-    ctx.font = "600 " + Math.min(30, view.W / 16) + "px " + DISPLAY;
-    ctx.fillStyle = C.ink;
-    ctx.fillText(next.name, cx, cy - 2);
-    ctx.font = "11px " + MONO;
-    ctx.fillStyle = C.stamp;
-    ctx.fillText("INCOMING · WAVE " + pad2(waveIndex + 1), cx, cy + 24);
-    ctx.strokeStyle = C.ruleStrong;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - 110, cy - 44);
-    ctx.lineTo(cx + 110, cy - 44);
-    ctx.moveTo(cx - 110, cy + 38);
-    ctx.lineTo(cx + 110, cy + 38);
-    ctx.stroke();
-    ctx.textAlign = "left";
-  }
-
   function render() {
     ctx.save();
     if (shake > 0) {
@@ -946,7 +1101,6 @@
     drawFlashes();
     drawPopups();
     drawShock();
-    drawBanner();
     if (borderFlash > 0) {
       ctx.globalAlpha = Math.min(1, borderFlash * 2);
       ctx.strokeStyle = C.stamp;
@@ -999,6 +1153,124 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Security Checkpoint — wave gate                                    */
+  /* ------------------------------------------------------------------ */
+  const CK_KEYS = ["A", "B", "C", "D"];
+  const CK_BUTTONS = ["ckA", "ckB", "ckC", "ckD"];
+  let ckCurrent = null;
+  let ckAnswered = false;
+
+  function openCheckpoint(afterWave) {
+    if (state !== "playing") return;
+    state = "checkpoint";
+    ckPendingWave = afterWave;
+    ckCurrent = getCheckpoint(afterWave - 1);
+    ckAnswered = false;
+    ckLastCorrect = false;
+    ckFatal = false;
+    mobileInput.blur();
+
+    els.ckPill.textContent = "Wave " + pad2(afterWave - 1) + " cleared";
+    els.ckScenario.textContent = ckCurrent.scenario;
+    for (let i = 0; i < 4; i++) {
+      const btn = els[CK_BUTTONS[i]];
+      btn.classList.remove("ck-ok", "ck-bad", "ck-dim");
+      btn.querySelector(".ig-ck-text").textContent = ckCurrent.answers[i];
+      btn.disabled = false;
+    }
+    els.ckResult.hidden = true;
+    els.ckNextBtn.hidden = true;
+    els.ckCloseBtn.hidden = true;
+    els.ckCloseBtn.textContent = "Continue";
+    els.ck.hidden = false;
+    els.ckA.focus();
+    sound.wave();
+  }
+
+  function answerCheckpoint(idx) {
+    if (state !== "checkpoint" || ckAnswered || !ckCurrent) return;
+    ckAnswered = true;
+    const correct = idx === ckCurrent.correct;
+
+    for (let i = 0; i < 4; i++) {
+      const btn = els[CK_BUTTONS[i]];
+      btn.disabled = true;
+      if (i === ckCurrent.correct) btn.classList.add("ck-ok");
+      else if (i === idx) btn.classList.add("ck-bad");
+      else btn.classList.add("ck-dim");
+    }
+
+    if (correct) {
+      ckSolved++;
+      ckLastCorrect = true;
+      score += CK_BONUS;
+      charge = 100; // recharges 997 Blast
+      addPopup(view.W / 2, view.H / 2, "+" + CK_BONUS + " · 997 READY");
+      els.ckVerdict.textContent = "✓ Correct · +" + CK_BONUS + " marks · 997 recharged";
+      els.ckVerdict.className = "interceptor-ck-verdict interceptor-ck-verdict--ok";
+      sound.hit();
+    } else {
+      ckFailed++;
+      ckLastCorrect = false;
+      score = Math.max(0, score - CK_PENALTY);
+      shields--;
+      els.ckVerdict.textContent =
+        "✕ Wrong · −" + CK_PENALTY + " marks · shield lost · penalty swarm inbound";
+      els.ckVerdict.className = "interceptor-ck-verdict interceptor-ck-verdict--bad";
+      sound.err();
+      sound.shield();
+    }
+
+    els.ckExplain.textContent = ckCurrent.explain;
+    els.ckResult.hidden = false;
+    if (correct) {
+      els.ckNextBtn.hidden = false;
+      els.ckNextBtn.focus();
+    } else {
+      els.ckCloseBtn.hidden = false;
+      els.ckCloseBtn.focus();
+    }
+    updateHUD();
+
+    if (shields <= 0) {
+      // the failed checkpoint breached the last shield — show the
+      // explanation first, then debrief when the player continues
+      ckFatal = true;
+      els.ckCloseBtn.textContent = "See Debrief";
+    }
+  }
+
+  function continueAfterCheckpoint() {
+    if (state !== "checkpoint") return;
+    if (ckFatal) {
+      els.ckCloseBtn.textContent = "Continue";
+      gameOver();
+      return;
+    }
+    els.ck.hidden = true;
+    state = "playing";
+    if (!ckLastCorrect) {
+      // the answer was wrong — launch the penalty swarm immediately
+      spawnPenaltySwarm();
+    }
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      mobileInput.focus({ preventScroll: true });
+    }
+    updateHUD();
+  }
+
+  function advanceWave() {
+    if (state !== "checkpoint") return;
+    const next = ckPendingWave;
+    els.ck.hidden = true;
+    startWave(next);
+    state = "playing";
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      mobileInput.focus({ preventScroll: true });
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Game flow                                                           */
   /* ------------------------------------------------------------------ */
   function reset() {
@@ -1019,9 +1291,16 @@
     playMs = 0;
     waveIndex = 0;
     queue = [];
-    interWave = 0;
     borderFlash = 0;
     shake = 0;
+    ckSolved = 0;
+    ckFailed = 0;
+    ckLastCorrect = false;
+    ckPendingWave = 0;
+    ckSwarmActive = false;
+    ckFatal = false;
+    ckCurrent = null;
+    ckAnswered = false;
   }
 
   function startGame() {
@@ -1029,6 +1308,7 @@
     els.brief.hidden = true;
     els.pause.hidden = true;
     els.over.hidden = true;
+    els.ck.hidden = true;
     els.pauseBtn.disabled = false;
     els.restartBtn.disabled = false;
     state = "playing";
@@ -1063,6 +1343,7 @@
 
   function gameOver() {
     state = "gameover";
+    els.ck.hidden = true;
     els.pauseBtn.disabled = true;
     els.restartBtn.disabled = false;
     els.overPill.textContent = "Wave " + pad2(waveIndex);
@@ -1071,6 +1352,7 @@
     els.oWpm.textContent = String(wpm());
     els.oAcc.textContent = accuracy() + "%";
     els.oInt.textContent = String(intercepted);
+    els.oCk.textContent = ckSolved + " / " + (ckSolved + ckFailed);
     els.over.hidden = false;
     updateHUD();
   }
@@ -1090,6 +1372,14 @@
       return;
     }
     if (e.key === "Enter") {
+      if (state === "checkpoint") {
+        e.preventDefault();
+        if (ckAnswered) {
+          if (!els.ckNextBtn.hidden) advanceWave();
+          else continueAfterCheckpoint();
+        }
+        return;
+      }
       if (inInput) {
         e.preventDefault();
         if (state === "playing") fireEmp();
@@ -1104,6 +1394,16 @@
       }
       return;
     }
+    if (state === "checkpoint") {
+      // A–D select an answer while the checkpoint modal is open
+      const k = String(e.key).toUpperCase();
+      const idx = CK_KEYS.indexOf(k);
+      if (idx >= 0) {
+        e.preventDefault();
+        answerCheckpoint(idx);
+      }
+      return;
+    }
     if (inInput) return; // letters handled by the input's own event
     if (state !== "playing") return;
     if (e.key.length === 1) {
@@ -1115,6 +1415,11 @@
   mobileInput.addEventListener("input", (e) => {
     const data = e.data || mobileInput.value.slice(-1);
     mobileInput.value = "";
+    if (state === "checkpoint" && data) {
+      const idx = CK_KEYS.indexOf(String(data).toUpperCase());
+      if (idx >= 0) answerCheckpoint(idx);
+      return;
+    }
     if (data) handleChar(data);
   });
 
@@ -1128,6 +1433,12 @@
   $("igResumeBtn").addEventListener("click", resumeGame);
   $("igPauseRestartBtn").addEventListener("click", startGame);
   $("igAgainBtn").addEventListener("click", startGame);
+  els.ckA.addEventListener("click", () => answerCheckpoint(0));
+  els.ckB.addEventListener("click", () => answerCheckpoint(1));
+  els.ckC.addEventListener("click", () => answerCheckpoint(2));
+  els.ckD.addEventListener("click", () => answerCheckpoint(3));
+  els.ckNextBtn.addEventListener("click", advanceWave);
+  els.ckCloseBtn.addEventListener("click", continueAfterCheckpoint);
   els.restartBtn.addEventListener("click", startGame);
   els.pauseBtn.addEventListener("click", togglePause);
   els.empBtn.addEventListener("click", fireEmp);

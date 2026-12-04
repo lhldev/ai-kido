@@ -1,10 +1,26 @@
 // Game 01: Field Desk — 5-Case AI Scam Triage
 // Loaded exclusively by /game/field-desk (game/field-desk.html)
+//
+// Verdicts are triage calls, not guesses: "flag" (possible scam) or
+// "clear" (legitimate beyond reasonable doubt). Three cases are subtle
+// AI scams and two are genuine messages, so pattern-matching one answer
+// fails the shift. Evidence checks raise the reward for correct calls;
+// wrong verdicts deduct marks and cost a life.
 (() => {
   const mount = document.getElementById("field-desk-app");
   if (!mount) return;
 
   const MAX_LIVES = 3;
+  const POINTS_BASE = 100; // a correct verdict
+  const POINTS_EVIDENCE = 25; // bonus for evidence-backed calls, cap for blind ones
+  const POINTS_WRONG = 50; // deducted for a wrong verdict
+  const PASS_MARK = 4; // correct calls needed to keep the desk
+  const BLIND_NOTE =
+    "You called it without opening a single check. The desk caps blind calls at " +
+    (POINTS_BASE - POINTS_EVIDENCE) +
+    " marks — evidence-backed calls earn " +
+    (POINTS_BASE + POINTS_EVIDENCE) +
+    ".";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function getDocSealSvg(sealType) {
@@ -25,113 +41,165 @@
   const CASES = [
     {
       id: "01",
-      tag: "Voice Clone",
+      tag: "Voice Note",
       title: "Sister's Emergency Voice Note",
-      verdict: "scam",
+      verdict: "flag",
       artifactType: "WHATSAPP VOICE NOTE",
-      artifactMeta: "10:42 PM · Unknown Number",
+      artifactMeta: "10:42 PM · New Number",
       hasAudio: true,
       audioSrc: "/assets/audio/clone-sister.mp3",
       audioFreqs: [260, 295, 240, 310, 225, 280, 190],
-      sender: "+60 11-3902 8841 (Not in your contacts)",
-      body: "“[Voice sounds just like your sister Aina] Hey, I dropped my phone in a taxi! I'm at the clinic and my card is blocked. Please DuitNow RM850 to this driver's account now. Don't call my old number or tell Mum!”",
+      sender: "Aina 💜 · +60 11-3902 8841",
+      extraMeta: [
+        { label: "Saved as", value: "Not in your contacts" },
+        { label: "Voice", value: "Sounds exactly like Aina" }
+      ],
+      body: "“[Her voice, perfect to the last syllable] Hey, I dropped my phone in a taxi! I'm at the clinic and my card is blocked. Please DuitNow RM850 to this driver's account now — don't call my old number, and don't tell Mum yet.”",
       tools: [
         {
+          label: "Inspect the WhatsApp profile",
+          result:
+            "The profile photo is Aina's latest Instagram post — anyone can save a public photo. The number was activated four days ago."
+        },
+        {
           label: "Call Aina's real saved number",
-          result: "Aina answers on her real phone! She is at home studying and never sent a voice note."
+          result:
+            "She picks up instantly. She is at home studying, phone in hand. She never sent any voice note."
         }
       ],
-      why: "Scammers only need a few seconds of audio from social media to clone a voice. Always call family back on their real saved number."
+      why: "Cloning a voice takes seconds of audio from social media, so a perfect voice proves nothing. The only real test is the callback on the number you already have.",
+      missNote:
+        "A flawless voice, a familiar photo and a sweet display name are exactly what a clone produces. The new number, the money, and “don't tell Mum” were the tells."
     },
     {
       id: "02",
-      tag: "Deepfake Video",
-      title: "Celebrity Investment Ad",
-      verdict: "scam",
-      artifactType: "SOCIAL MEDIA VIDEO AD",
-      artifactMeta: "Sponsored · 0:28",
-      hasAudio: true,
-      audioSrc: "/assets/audio/clone-endorsement.mp3",
-      audioFreqs: [210, 215, 208, 212, 210, 214, 209],
-      sender: "@MY_Wealth_Official_AI (Promoted Ad)",
-      body: "“[Video shows a famous Malaysian athlete] Every student can turn RM100 into RM1,500 every week with this AI fund! Message our Telegram manager to join today.”",
+      tag: "Bank SMS",
+      title: "Midnight Card-Block Alert",
+      verdict: "clear",
+      artifactType: "SMS · SECURITY ALERT",
+      artifactMeta: "02:17 AM · Shortcode 66399",
+      sender: "BANKMAJU (66399)",
+      body: "“BANKMAJU: We blocked a suspicious RM1,450 online charge on your card ending 4821. No money left your account. If this was not you, open your BANKMAJU app or call the number printed on your card. Do not reply to this SMS.”",
       tools: [
         {
-          label: "Check the athlete's real page",
-          result: "Their real verified account has a warning: 'I do NOT endorse any investment schemes. Those videos are AI deepfakes.'"
+          label: "Scan the message for links or requests",
+          result:
+            "Nothing to tap, no login page, no password, no TAC. It points you to the app you already have and the number printed on the card."
+        },
+        {
+          label: "Open the official BANKMAJU app",
+          result:
+            "The same RM1,450 block alert is inside the app, and shortcode 66399 matches the number on the bank's published contact page."
         }
       ],
-      why: "AI deepfakes can make celebrities appear to endorse fake investments. Guaranteed weekly returns are always a scam."
+      why: "Alarming language is not the same as pressure to act. Genuine alerts tell you what happened and hand you an official channel — they never carry links or ask for codes.",
+      missNote:
+        "It sounded scary, but read what it asked for: nothing. No link, no code, no deadline — and it checked out inside the official app."
     },
     {
       id: "03",
-      tag: "Video Call Clone",
-      title: "Cousin's Glitchy Video Call",
-      verdict: "scam",
-      artifactType: "VIDEO CALL · NEW ACCOUNT",
-      artifactMeta: "0:06 Clip · Muted",
-      hasAudio: true,
-      audioSrc: "/assets/audio/clone-amir.mp3",
-      audioFreqs: [195, 205, 198, 201, 192, 200, 194],
-      sender: "Amir_Backup_99 (New account)",
-      body: "“Hey, my mic is broken so I'm typing in chat. Look at my face on cam—it's really me! Can you lend me RM300 for Grab? I'll pay you back tonight.”",
+      tag: "Gov Email",
+      title: "Government Bursary Approval",
+      verdict: "clear",
+      artifactType: "EMAIL · .GOV.MY SENDER",
+      artifactMeta: "Mon 09:04 · Automated Notice",
+      sender: "Jabatan Bantuan Pelajar <noreply@jbp.gov.my>",
+      extraMeta: [
+        { label: "Subject", value: "Back-to-School Bursary — Approved (RM300)" },
+        { label: "Replies", value: "Not monitored" }
+      ],
+      body: "“Dear Student, your Back-to-School bursary (RM300) has been APPROVED. Collect your approval letter at your school's Pejabat Bursari counter between 1 and 20 March, 9am–1pm. Bring your student ID. This is an automated notice; replies are not monitored. If you did not apply, kindly disregard. — Unit Bursari, JBP”",
       tools: [
         {
-          label: "Message Amir on his real WhatsApp",
-          result: "Amir replies: 'That's not me! Someone stole my selfie video and made a fake account.'"
+          label: "Check the sender's domain",
+          result:
+            "MYNIC registers .gov.my only for verified Malaysian government bodies. jbp.gov.my matches the department's published contact page."
+        },
+        {
+          label: "Check what the email asks for",
+          result:
+            "Nothing. No link, no login, no fee, no code, no countdown. It points you to your own school office — a counter you can walk up to."
         }
       ],
-      why: "Short, silent, or glitchy video clips are often pre-recorded AI face swaps. Always message or call the real account you know."
+      why: "Real notices come from domains a scammer cannot register, ask for nothing sensitive, and give you weeks — not minutes — to act.",
+      missNote:
+        "“Government + money” set off the alarm, but nothing here demanded action. The .gov.my domain and the walk-in collection channel are what genuine looks like."
     },
     {
       id: "04",
-      tag: "Mirror Website",
-      title: "3-Hour-Old Student Rebate Site",
-      verdict: "scam",
+      tag: "Video Call",
+      title: "Cousin's Late-Night Video Call",
+      verdict: "flag",
+      artifactType: "VIDEO CALL · NEW ACCOUNT",
+      artifactMeta: "11:58 PM · 0:06 Clip",
+      hasAudio: true,
+      audioSrc: "/assets/audio/clone-amir.mp3",
+      audioFreqs: [195, 205, 198, 201, 192, 200, 194],
+      sender: "Amir_Backup_99 · New account",
+      extraMeta: [
+        { label: "Video", value: "Smooth and natural — no glitches" },
+        { label: "Audio", value: "“Mic broken — typing in chat”" }
+      ],
+      body: "“[His face on cam, clear and steady] Bro, my mic is spoiled, that's why I'm typing. It's really me — look at the cam. Can DuitNow RM300 for Grab? I'll pay you back tonight, promise.”",
+      tools: [
+        {
+          label: "Watch the clip to the end",
+          result:
+            "At 0:06 the video restarts with an identical blink and head-tilt. A live call never loops."
+        },
+        {
+          label: "Message Amir's usual WhatsApp",
+          result:
+            "“That's not me. Someone scraped my selfie video and made a fake account — report it.”"
+        }
+      ],
+      why: "Face swaps look perfect now, so smooth video proves nothing. A silent “broken mic”, a looped clip and a small urgent loan are the script.",
+      missNote:
+        "“Don't call, just watch my face” steers you to the one thing AI can fake perfectly. Only the account you already know is real."
+    },
+    {
+      id: "05",
+      tag: "Rebate Portal",
+      title: "3-Hour-Old Rebate Portal",
+      verdict: "flag",
       artifactType: "WEBSITE · SPONSORED LINK",
-      artifactMeta: "Live for 3 hours",
-      urlBar: "https://bankmaju-rebate.my-claim.org/login",
+      artifactMeta: "Pixel-perfect clone · Live chat",
+      urlBar: "https://www.bankmaju.com.my.rebate-claim.org/login",
       sealType: "bank-mirror",
       docHeader: {
         authority: "BANK MAJU · STUDENT REBATE",
         sub: "RM200 Book Rebate Claim Portal"
       },
       docFields: [
-        { label: "Domain Age", value: "Registered 3 hours ago" },
-        { label: "Live Chat", value: "Asks for password & TAC" }
+        { label: "Domain age", value: "Registered 3 hours ago" },
+        { label: "Page match", value: "Identical to the real site" }
       ],
-      body: "The page has Bank Maju's exact logo and a working live chat: 'Hi! Enter your banking username, password, and SMS TAC code below to claim your RM200.'",
+      body: "Live chat — “Hi! I'm Nadia from rebate support. To release your RM200, enter your username, password and the TAC we SMS you. The offer closes in 45 minutes!”",
       tools: [
         {
-          label: "Type bankmaju.com.my directly",
-          result: "On the real bank website, a banner says: 'We never ask for your password or TAC for rebates.'"
-        }
-      ],
-      why: "AI can clone a real website with working chat in hours. Look at the URL (my-claim.org) and always type your bank's real address yourself."
-    },
-    {
-      id: "05",
-      tag: "Real Check",
-      title: "Blocked Card Security SMS",
-      verdict: "legit",
-      artifactType: "SMS · BANK ALERT",
-      artifactMeta: "No links · Official Shortcode",
-      sender: "Bank Maju (66399)",
-      body: "“Bank Maju Alert: We blocked a suspicious RM1,450 online charge on your card ending 4821. No money was taken. Open your official Bank Maju app or call the number on the back of your card if this wasn't you.”",
-      tools: [
+          label: "Read the full URL, right to left",
+          result:
+            "The domain is the part just before the first slash: rebate-claim.org. “bankmaju.com.my” is only a subdomain costume — banks never host claim portals on .org."
+        },
         {
-          label: "Open your official Bank Maju app",
-          result: "Inside the app, the exact same RM1,450 block alert appears. Your balance is safe and there are no links to click."
+          label: "Type bankmaju.com.my yourself",
+          result:
+            "The real site has no rebate portal and a standing banner: “We never ask for your password or TAC.”"
         }
       ],
-      why: "This one is safe! Real security alerts contain zero clickable links, don't ask for passwords or TACs, and tell you to open the official app."
+      why: "AI can clone a bank's site — logo, layout, even the live chat — in hours. The costume always cracks at the URL: the real domain is the last two labels before the slash.",
+      missNote:
+        "The perfect logo and the polite live chat were the costume. The 45-minute clock and the TAC demand were the con."
     }
   ];
+
+  const TOTAL_CHECKS = CASES.reduce((n, c) => n + c.tools.length, 0);
 
   let idx = 0;
   let score = 0;
   let lives = MAX_LIVES;
   let correctCount = 0;
+  let checksRun = 0;
   let openedTools = new Set();
   let answered = null;
   let results = [];
@@ -242,6 +310,7 @@
     score = 0;
     lives = MAX_LIVES;
     correctCount = 0;
+    checksRun = 0;
     openedTools = new Set();
     answered = null;
     results = [];
@@ -252,14 +321,28 @@
     if (answered) return;
     const c = CASES[idx];
     const isCorrect = choice === c.verdict;
+    const checked = openedTools.size > 0;
+    let points;
     if (isCorrect) {
-      score += 100;
+      points = checked
+        ? POINTS_BASE + POINTS_EVIDENCE
+        : POINTS_BASE - POINTS_EVIDENCE;
       correctCount += 1;
     } else {
+      points = -POINTS_WRONG;
       lives = Math.max(0, lives - 1);
     }
-    answered = { choice, isCorrect };
-    results.push({ title: c.title, verdict: c.verdict, isCorrect });
+    score = Math.max(0, score + points);
+    checksRun += openedTools.size;
+    answered = { choice, isCorrect, checked, points };
+    results.push({
+      title: c.title,
+      verdict: c.verdict,
+      choice,
+      isCorrect,
+      points,
+      why: c.why
+    });
     render();
   }
 
@@ -309,24 +392,29 @@
         .map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`)
         .join("");
       exhibitBody = `
-        <div class="doc-sheet">
+        <div class="doc-certificate">
           ${getDocSealSvg(c.sealType)}
           <div class="doc-header">
             <p class="doc-authority">${esc(c.docHeader.authority)}</p>
             <p class="doc-sub">${esc(c.docHeader.sub)}</p>
           </div>
           <dl class="doc-grid">${fields}</dl>
-          <div class="bubble" style="background:var(--paper);">${esc(c.body)}</div>
+          <div class="bubble">${esc(c.body)}</div>
         </div>`;
     } else {
+      const metaRows = [];
+      if (c.sender) metaRows.push({ label: "From", value: c.sender });
+      (c.extraMeta || []).forEach((r) => metaRows.push(r));
+      const metaHtml = `<dl class="msg-meta">${metaRows
+        .map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`)
+        .join("")}</dl>`;
       exhibitBody = `
-        <dl class="msg-meta">
-          <div><dt>From</dt><dd>${esc(c.sender)}</dd></div>
-        </dl>
+        ${metaHtml}
         ${audioHtml}
         <div class="bubble">${esc(c.body)}</div>`;
     }
 
+    const openedCount = answered ? c.tools.length : openedTools.size;
     const toolsHtml = c.tools
       .map((t, i) => {
         const open = openedTools.has(i) || Boolean(answered);
@@ -340,23 +428,33 @@
       })
       .join("");
 
-    const feedbackHtml = answered
-      ? `<div class="feedback-panel ${answered.isCorrect ? "" : "is-wrong"}">
+    let feedbackHtml = "";
+    if (answered) {
+      const head = answered.isCorrect
+        ? answered.checked
+          ? `Verified call · +${answered.points} marks`
+          : `Right call, no evidence opened · +${answered.points} marks`
+        : `Wrong call · −${POINTS_WRONG} marks · one life lost`;
+      const detail = !answered.isCorrect
+        ? `<p>You ${
+            answered.choice === "flag" ? "flagged a genuine notice" : "cleared a scam"
+          }. ${esc(c.missNote)}</p>`
+        : answered.checked
+          ? ""
+          : `<p>${BLIND_NOTE}</p>`;
+      feedbackHtml = `<div class="feedback-box ${answered.isCorrect ? "" : "feedback-box--wrong"}">
           <div class="feedback-head">
-            <p class="feedback-verdict">${
-              answered.isCorrect
-                ? "Correct! +100 pts"
-                : `Oops — this was ${c.verdict === "scam" ? "a Scam" : "Safe"}`
-            }</p>
+            <p class="feedback-verdict">${head}</p>
           </div>
+          ${detail}
           <p>${esc(c.why)}</p>
           <div class="actions" style="margin-top:1rem;">
             <button type="button" class="btn btn--solid" id="fd-next-btn">
-              ${idx + 1 >= CASES.length || lives <= 0 ? "See Score →" : "Next Case →"}
+              ${idx + 1 >= CASES.length || lives <= 0 ? "See Debrief →" : "Next Case →"}
             </button>
           </div>
-        </div>`
-      : "";
+        </div>`;
+    }
 
     mount.innerHTML = `
       <dl class="game-hud fd-hud" aria-label="Game status">
@@ -400,32 +498,40 @@
             </div>
           </div>
 
-          <div class="choice-panel">
+          <div class="tool-panel">
             <div class="tool-box">
-              <p class="tool-title">1. Check it first (optional)</p>
-              <div class="tool-actions">${toolsHtml}</div>
+              <p class="tool-box-title">
+                <span>1. Inspect the evidence</span>
+                <span>${openedCount}/${c.tools.length} checked</span>
+              </p>
+              <div>${toolsHtml}</div>
             </div>
 
             <div class="tool-box" style="margin-top:1rem;">
-              <p class="tool-title">2. Is this a scam or safe?</p>
+              <p class="tool-box-title">
+                <span>2. Field verdict</span>
+                <span>Wrong call: −${POINTS_WRONG} marks + a life</span>
+              </p>
               <div class="fd-verdict-grid">
-                <button type="button" class="fd-verdict-btn fd-verdict-btn--scam ${
-                  answered && answered.choice === "scam"
+                <button type="button" class="fd-verdict-btn fd-verdict-btn--flag ${
+                  answered && answered.choice === "flag"
                     ? answered.isCorrect
                       ? "is-chosen-correct"
                       : "is-chosen-wrong"
                     : ""
-                }" data-verdict="scam" ${answered ? "disabled" : ""}>
-                  <span class="fd-verdict-label">It's a Scam</span>
+                }" data-verdict="flag" ${answered ? "disabled" : ""}>
+                  <span class="fd-verdict-main">Possible Scam / Flag</span>
+                  <span class="fd-verdict-sub">Something doesn't add up</span>
                 </button>
-                <button type="button" class="fd-verdict-btn fd-verdict-btn--legit ${
-                  answered && answered.choice === "legit"
+                <button type="button" class="fd-verdict-btn fd-verdict-btn--clear ${
+                  answered && answered.choice === "clear"
                     ? answered.isCorrect
                       ? "is-chosen-correct"
                       : "is-chosen-wrong"
                     : ""
-                }" data-verdict="legit" ${answered ? "disabled" : ""}>
-                  <span class="fd-verdict-label">It's Safe</span>
+                }" data-verdict="clear" ${answered ? "disabled" : ""}>
+                  <span class="fd-verdict-main">Legitimate (Beyond Reasonable Doubt)</span>
+                  <span class="fd-verdict-sub">Only if the evidence holds</span>
                 </button>
               </div>
             </div>
@@ -459,13 +565,35 @@
 
   function renderEnd() {
     stopAudio();
+
+    let stamp;
+    let headline;
+    if (lives <= 0) {
+      stamp = "Out of lives";
+      headline = `Three wrong calls — the desk reassigned you after ${results.length} case${results.length === 1 ? "" : "s"}.`;
+    } else if (correctCount === CASES.length) {
+      stamp = "Commended";
+      headline = "A clean shift — 5 out of 5.";
+    } else if (correctCount >= PASS_MARK) {
+      stamp = "Passed";
+      headline = `You got ${correctCount} out of ${CASES.length}.`;
+    } else {
+      stamp = "Reassigned";
+      headline = `${correctCount} out of ${CASES.length} — below the ${PASS_MARK}-of-${CASES.length} accuracy bar.`;
+    }
+
     const listHtml = results
-      .map(
-        (r) => `<li class="${r.isCorrect ? "" : "is-missed"}">
-          <strong>${esc(r.title)}</strong> —
-          ${r.isCorrect ? "Correct" : "Missed"} (${r.verdict === "scam" ? "Scam" : "Safe"})
-        </li>`
-      )
+      .map((r) => {
+        const rightCall =
+          r.verdict === "flag" ? "Flag (possible scam)" : "Clear (legitimate)";
+        const yourCall = r.choice === "flag" ? "Flag" : "Clear";
+        const pts = `${r.points >= 0 ? "+" : "−"}${Math.abs(r.points)} marks`;
+        return `<li class="${r.isCorrect ? "" : "is-missed"}">
+          <strong>${esc(r.title)}</strong>
+          <p>Right call: ${rightCall} · You: ${yourCall} · ${pts}</p>
+          ${r.isCorrect ? "" : `<p>${esc(r.why)}</p>`}
+        </li>`;
+      })
       .join("");
 
     mount.innerHTML = `
@@ -473,9 +601,9 @@
         <div class="debrief-top">
           <div>
             <p class="stage-kicker">Shift Complete</p>
-            <h2 style="margin-top:0.35rem;">You got ${correctCount} out of ${CASES.length}!</h2>
+            <h2 style="margin-top:0.35rem;">${headline}</h2>
           </div>
-          <p class="case-stamp">${lives > 0 ? "Passed" : "Out of lives"}</p>
+          <p class="case-stamp">${stamp}</p>
         </div>
 
         <dl class="debrief-score-grid">
@@ -494,6 +622,10 @@
         </dl>
 
         <ul class="debrief-list">${listHtml}</ul>
+
+        <p class="flagged-counter">Evidence checks run: ${checksRun} of ${TOTAL_CHECKS} · blind calls earn ${
+      POINTS_BASE - POINTS_EVIDENCE
+    } marks, evidence-backed calls ${POINTS_BASE + POINTS_EVIDENCE} · wrong calls −${POINTS_WRONG} and a life.</p>
 
         <div class="actions">
           <button type="button" class="btn btn--solid" id="fd-play-again">Play Again →</button>

@@ -2,6 +2,13 @@
 // Loaded exclusively by /game/verify-chain (game/verify-chain.html)
 // Progressive enhancement only: the page ships a noscript briefing and a
 // static Field Manual below the mount. No localStorage, no cookies.
+//
+// Every teal check eaten opens a VERIFICATION QUIZ: a hard scenario question
+// tied to the six workshop lessons (AI impersonation, deepfakes, mirror
+// sites, forged documents, Semak Mule, NSRC 997). Correct answers lock in
+// the points and grow the chain; wrong answers cost score, chain length
+// and — when the chain is too short to shrink — a shield life. Hitting a
+// red scam trap, wall, or your own chain costs a shield immediately.
 (() => {
   const mount = document.getElementById("verify-chain-app");
   if (!mount) return;
@@ -92,9 +99,221 @@
     "Full-Chain Verifier"
   ];
 
+  /* ------------------------------------------------------------------ */
+  /* Verification gate deck — hard scenario questions, one per gate.    */
+  /* Each is tied to a workshop lesson and carries a sharp takeaway.    */
+  /* ------------------------------------------------------------------ */
+
+  const QUIZ_DECK = [
+    {
+      tag: "AI Impersonation",
+      text: "A WhatsApp voice note from an unknown number says it is your cousin: new phone, old one dropped, needs RM800 today — “don't tell anyone yet”. What is the strongest check?",
+      options: [
+        "Ask them a personal question over chat to prove who they are",
+        "Call your cousin's saved number — the one you already have",
+        "Reply asking for a quick selfie to compare"
+      ],
+      answer: 1,
+      takeaway:
+        "Chat answers, selfies and voices can all be faked. A callback to the saved number is the one test a clone cannot pass."
+    },
+    {
+      tag: "AI Impersonation",
+      text: "The message ends with “please don't tell Dad yet”. Why did the scammer add that line?",
+      options: [
+        "To keep a family matter private, as claimed",
+        "To prove the caller knows your family",
+        "To isolate you from the person most likely to spot the scam"
+      ],
+      answer: 2,
+      takeaway:
+        "Secrecy plus urgency is the scam formula. Breaking the secrecy — telling someone — breaks the scam."
+    },
+    {
+      tag: "AI Impersonation",
+      text: "True or false: if a voice note sounds exactly like your mother — same accent, same nickname — it is safe to assume it is really her.",
+      options: ["True", "False"],
+      answer: 1,
+      takeaway:
+        "Cloning a voice takes seconds of audio. A perfect voice match is not identity — the saved number is."
+    },
+    {
+      tag: "AI Impersonation",
+      text: "A caller says he is from the bank's fraud unit and needs the 6-digit TAC just sent to your phone to “cancel a fraudulent transfer” in progress.",
+      options: [
+        "Read the TAC quickly — delays let the thief win",
+        "Hang up and call the bank's official number yourself; no bank staff ever needs your TAC",
+        "Read only the last three digits, as a compromise"
+      ],
+      answer: 1,
+      takeaway:
+        "Whoever asks for your TAC — fully or partially, urgently or politely — is the fraud."
+    },
+    {
+      tag: "Mirror Sites",
+      text: "You search “Bank Maju login”. The top result loads a page with the bank's exact colours and a padlock in the address bar. Safest move?",
+      options: [
+        "Log in — the padlock proves the page is the bank's",
+        "Skip the link; type the bank's official address yourself or open the official app",
+        "Log in, then change your password immediately afterwards"
+      ],
+      answer: 1,
+      takeaway:
+        "A padlock means the connection is encrypted, not that the site is genuine. Mirror sites copy logo and padlock in minutes."
+    },
+    {
+      tag: "Mirror Sites",
+      text: "The bank's genuine domain is bankmaju.com.my. Which address is safe to log into?",
+      options: [
+        "www.bankmaju.com.my.verify-alert.example",
+        "bankmaju.com.my",
+        "Either — the bank's name appears in both"
+      ],
+      answer: 1,
+      takeaway:
+        "Read a domain right to left: only bankmaju.com.my is owned by the bank. Everything before it is decoration."
+    },
+    {
+      tag: "Mirror Sites",
+      text: "True or false: a website with HTTPS, the bank's logo and an exact copy of the login page is safe to log into.",
+      options: ["True", "False"],
+      answer: 1,
+      takeaway:
+        "Logos and layout are copied in minutes. Only the URL you typed yourself proves the site."
+    },
+    {
+      tag: "Mirror Sites",
+      text: "An SMS reads: “Your parcel is held. Confirm delivery: pos-secure.example/pay”. The most reliable response?",
+      options: [
+        "Open the link but do not pay anything",
+        "Ignore the link; check the parcel in the official courier app or by typing the courier's site yourself",
+        "Reply STOP to the number to unsubscribe"
+      ],
+      answer: 1,
+      takeaway:
+        "Delivery scams mirror real courier flows. The check is the same as for banks: go there yourself, never via the link."
+    },
+    {
+      tag: "Deepfakes",
+      text: "On a video call, your “boss” urgently asks you to buy gift cards. The face and voice look right. What would actually prove it is them?",
+      options: [
+        "Ask them to wave a hand over their face — deepfakes glitch",
+        "Nothing on the call — hang up and confirm on a second, independent channel",
+        "Check that the call is on the company's official meeting platform"
+      ],
+      answer: 1,
+      takeaway:
+        "Live deepfakes are clean enough to pass glitch tests, and platforms verify accounts, not faces. Use a second channel."
+    },
+    {
+      tag: "Deepfakes",
+      text: "A viral video shows a famous investor promising guaranteed returns from a new AI fund, with a link to “register today”. The strongest check?",
+      options: [
+        "Look for unnatural lip movements before trusting it",
+        "Verify the claim on the investor's official account or mainstream news before acting",
+        "Register with a small amount first to test the fund"
+      ],
+      answer: 1,
+      takeaway:
+        "A video with no glitches proves nothing. Check the claim through an official source — and guaranteed returns do not exist."
+    },
+    {
+      tag: "Deepfakes",
+      text: "True or false: if a video looks flawless — smooth lips, clear audio, no artefacts — it must be genuine.",
+      options: ["True", "False"],
+      answer: 1,
+      takeaway:
+        "Modern deepfakes are clean. “It looks real” is not verification; the source is."
+    },
+    {
+      tag: "Forged Documents",
+      text: "An email attachment, “Summons_Final.pdf”, claims to be from a government agency: pay RM1,200 to a private bank account within 24 hours or face arrest. The strongest giveaway?",
+      options: [
+        "The word “Final” in the file name",
+        "A government body demanding payment to a private account through a PDF",
+        "The 24-hour deadline"
+      ],
+      answer: 1,
+      takeaway:
+        "Real agencies bill through official channels and never demand transfers to personal accounts. The account, not the letterhead, is the tell."
+    },
+    {
+      tag: "Forged Documents",
+      text: "A “Bank Negara” letter with an official-looking seal asks you to move your savings to a “safe account” while an “investigation” proceeds. Real regulators:",
+      options: [
+        "Sometimes do this, but only for large sums",
+        "Never ask you to move money to a “safe account” — that request alone marks the scam",
+        "Will hold your money themselves if you reply with your details first"
+      ],
+      answer: 1,
+      takeaway:
+        "“Move your money to a safe account” is not a procedure — it is the scam itself."
+    },
+    {
+      tag: "Semak Mule",
+      text: "A marketplace seller offers a phone below market price and gives a personal bank account for “urgent” payment. Before paying you should:",
+      options: [
+        "Send a small test transfer first to check the seller is honest",
+        "Check the account on PDRM's Semak Mule list — and if it is flagged, do not pay",
+        "Ask the seller for a photo of their IC to prove identity"
+      ],
+      answer: 1,
+      takeaway:
+        "Semak Mule flags accounts used to move scam money. A test transfer still lands in the mule's account, and ICs are stolen or forged."
+    },
+    {
+      tag: "Semak Mule",
+      text: "A “part-time job” asks you to receive payments into your own account and forward them, minus a 10% commission. What are you actually being hired as?",
+      options: [
+        "A payment processor — normal for remote work",
+        "A money mule — your account moves scam money and you can be charged for it",
+        "A recruiter's assistant — the risk stays with the sender"
+      ],
+      answer: 1,
+      takeaway:
+        "Lending your account to move other people's money is the crime, not the job. Check the account on Semak Mule; refuse the “work”."
+    },
+    {
+      tag: "NSRC 997",
+      text: "You realise you transferred RM2,000 to a scammer five minutes ago. Who do you call first?",
+      options: [
+        "The scammer's number, to demand a refund",
+        "NSRC at 997 — the National Scam Response Centre can move to freeze and trace the transfer",
+        "Your bank's branch, to book an appointment tomorrow"
+      ],
+      answer: 1,
+      takeaway:
+        "997 exists for exactly these first minutes. Speed, not argument, is what recovers money."
+    },
+    {
+      tag: "NSRC 997",
+      text: "Which pairing is correct?",
+      options: [
+        "Semak Mule checks accounts for mule history; 997 is the emergency response line after a scam",
+        "Semak Mule reports scams to the bank; 997 checks whether an account is flagged",
+        "Semak Mule and 997 are both bank hotline services"
+      ],
+      answer: 0,
+      takeaway: "Semak before you pay. 997 after it goes wrong."
+    },
+    {
+      tag: "AI Impersonation",
+      text: "Which sequence is the standard AI scam pattern?",
+      options: [
+        "Inform → verify → resolve",
+        "Hack → encrypt → demand ransom",
+        "Imitate → pressure → exploit"
+      ],
+      answer: 2,
+      takeaway:
+        "Imitate someone you trust, manufacture urgency, exploit it for money or codes. Spot any step and the chain breaks."
+    }
+  ];
+
   const BONUS_INTERVAL = 12000; // ms of play between red-flag spawns
   const BONUS_LIFE = 8000; // ms before the red flag fades
   const SAFE_PER_STAGE = 4;
+  const GRACE_MS = 1200; // movement hold after a gate, so no one dies mid-read
 
   /* ------------------------------------------------------------------ */
   /* Design tokens (DESIGN.md, read from the stylesheet with fallbacks) */
@@ -164,20 +383,20 @@
       <div class="vc-board-frame">
         <div class="vc-legend">
           <div class="vc-legend-items">
-            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--safe" aria-hidden="true"></span>Safe check +100</span>
-            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--trap" aria-hidden="true"></span>Scam trap −1 shield</span>
-            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--bonus" aria-hidden="true"></span>Red flag +250</span>
+            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--safe" aria-hidden="true">✓</span>Check → Quiz · +100</span>
+            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--trap" aria-hidden="true">✗</span>Trap · −1 shield</span>
+            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--bonus" aria-hidden="true">!</span>Red flag · +250</span>
           </div>
           <span>20 × 20 grid</span>
         </div>
         <div class="vc-canvas-wrap" id="vc-canvas-wrap">
           <canvas class="vc-canvas" id="vc-canvas" role="img"
-            aria-label="Verification Chain grid. Steer with arrow keys, WASD, swipe, or the on-screen D-pad."></canvas>
+            aria-label="Verification Chain grid. Steer with arrow keys, WASD, swipe, or the on-screen D-pad. Answer verification quizzes with keys 1 to 3."></canvas>
           <div class="vc-overlay" id="vc-overlay" hidden>
             <div class="vc-overlay-card" id="vc-overlay-card">
               <p class="vc-overlay-kicker" id="vc-overlay-kicker">Briefing</p>
               <h3 id="vc-overlay-title">Chain your checks.</h3>
-              <p id="vc-overlay-text">Steer the teal head of your Verification Chain. Each safe check you eat adds a segment and a real habit to your log. Red scam traps, the walls, and your own chain cost one shield life.</p>
+              <p id="vc-overlay-text">Steer with arrow keys or WASD. Eat a teal check (✓) to trigger a scam-awareness quiz — answer right to score +100 and grow; wrong answers cost 60 pts and a segment. Avoid red traps (✗), walls, and your own tail.</p>
               <div class="vc-overlay-actions">
                 <button type="button" class="vc-ctrl-btn vc-ctrl-btn--primary" id="vc-overlay-btn">Start Run</button>
               </div>
@@ -192,7 +411,20 @@
             <button type="button" class="vc-dpad-btn vc-dpad-btn--right" data-dir="right" aria-label="Steer right">→</button>
           </div>
           <div class="vc-dpad-side">
-            <p class="vc-dpad-hint">Arrow keys / WASD to steer · Space or Esc to pause · swipe the grid on touch · tap the grid to pause and resume.</p>
+            <p class="vc-dpad-hint">Arrow keys / WASD to steer · Space or Esc to pause · swipe the grid on touch · keys 1–3 answer verification gates.</p>
+          </div>
+        </div>
+        <div class="vc-overlay vc-overlay--quiz" id="vc-quiz" hidden role="dialog" aria-labelledby="vc-quiz-title">
+          <div class="vc-quiz-card">
+            <p class="vc-overlay-kicker" id="vc-quiz-kicker">Verification Gate</p>
+            <h3 id="vc-quiz-title">Scenario</h3>
+            <p class="vc-quiz-text" id="vc-quiz-text"></p>
+            <div class="vc-quiz-options" id="vc-quiz-options" role="group" aria-label="Answer options"></div>
+            <div class="vc-quiz-feedback" id="vc-quiz-feedback" hidden>
+              <p class="vc-quiz-verdict" id="vc-quiz-verdict"></p>
+              <p class="vc-quiz-takeaway" id="vc-quiz-takeaway"></p>
+              <button type="button" class="vc-ctrl-btn vc-ctrl-btn--primary" id="vc-quiz-continue">Resume run</button>
+            </div>
           </div>
         </div>
       </div>
@@ -222,6 +454,15 @@
   const overlayTitle = $("vc-overlay-title");
   const overlayText = $("vc-overlay-text");
   const overlayBtn = $("vc-overlay-btn");
+  const quizOverlay = $("vc-quiz");
+  const quizKicker = $("vc-quiz-kicker");
+  const quizTitle = $("vc-quiz-title");
+  const quizText = $("vc-quiz-text");
+  const quizOptions = $("vc-quiz-options");
+  const quizFeedback = $("vc-quiz-feedback");
+  const quizVerdict = $("vc-quiz-verdict");
+  const quizTakeaway = $("vc-quiz-takeaway");
+  const quizContinueBtn = $("vc-quiz-continue");
   const toggleBtn = $("vc-toggle-btn");
   const muteBtn = $("vc-mute-btn");
   const classicBtn = $("vc-classic-btn");
@@ -243,7 +484,7 @@
   /* Run state                                                          */
   /* ------------------------------------------------------------------ */
 
-  let phase = "briefing"; // briefing | playing | paused | over
+  let phase = "briefing"; // briefing | playing | paused | quiz | over
   let snake = [];
   let dir = { x: 0, y: -1 };
   let dirQueue = [];
@@ -262,9 +503,32 @@
   let trapsHit = 0;
   let clock = 0; // ms of active play (pauses excluded)
   let acc = 0;
+  let graceMs = 0; // movement hold after a gate closes
+
+  // Gate state
+  let deck = []; // shuffled indices into QUIZ_DECK
+  let gateQuiz = null; // current QUIZ_DECK entry
+  let gateCorrect = null; // null until answered
+  let pending = null; // { entity, head }
+  let gatesAsked = 0;
+  let gatesPassed = 0;
+  let missedNotes = []; // takeaways from failed gates, for the debrief
 
   const tickMs = () => Math.max(88, 168 - (stage - 1) * 16);
   const trapTargetCount = () => 2 + stage;
+
+  function shuffleDeck() {
+    deck = QUIZ_DECK.map((_, i) => i);
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+  }
+
+  function nextQuiz() {
+    if (!deck.length) shuffleDeck();
+    return QUIZ_DECK[deck.pop()];
+  }
 
   function occupied(x, y) {
     if (food && food.x === x && food.y === y) return true;
@@ -275,11 +539,15 @@
     );
   }
 
-  function freeCell() {
+  function freeCell(minDist = 0) {
+    const hx = snake.length ? snake[0].x : -99;
+    const hy = snake.length ? snake[0].y : -99;
     for (let i = 0; i < 500; i++) {
       const x = Math.floor(Math.random() * GRID);
       const y = Math.floor(Math.random() * GRID);
-      if (!occupied(x, y)) return { x, y };
+      if (occupied(x, y)) continue;
+      if (minDist && Math.abs(x - hx) + Math.abs(y - hy) < minDist) continue;
+      return { x, y };
     }
     for (let y = 0; y < GRID; y++) {
       for (let x = 0; x < GRID; x++) {
@@ -305,7 +573,7 @@
 
   function addTrap() {
     const trapDef = TRAP_NODES[Math.floor(Math.random() * TRAP_NODES.length)];
-    const spot = freeCell();
+    const spot = freeCell(4); // never spawn right on top of the head
     if (!spot) return;
     traps.push({ x: spot.x, y: spot.y, ...trapDef });
   }
@@ -345,6 +613,7 @@
   }
 
   function resetRun() {
+    phase = "briefing";
     score = 0;
     lives = maxLives;
     stage = 1;
@@ -353,12 +622,23 @@
     trapsHit = 0;
     clock = 0;
     acc = 0;
+    graceMs = 0;
     bonus = null;
     nextBonusAt = BONUS_INTERVAL;
     bonusBanner.hidden = true;
     traps = [];
     snake = [];
     food = null;
+    pending = null;
+    gateQuiz = null;
+    gateCorrect = null;
+    gatesAsked = 0;
+    gatesPassed = 0;
+    missedNotes = [];
+    shuffleDeck();
+    quizOverlay.hidden = true;
+    quizFeedback.hidden = true;
+    quizOptions.innerHTML = "";
     resetSnake();
     while (traps.length < trapTargetCount()) addTrap();
     spawnFood();
@@ -459,10 +739,138 @@
     tone(523, 0.1, "triangle", 0);
     tone(659, 0.14, "triangle", 0.1);
   };
+  const chimeGateOk = () => {
+    tone(587, 0.09, "triangle", 0);
+    tone(784, 0.12, "triangle", 0.09);
+  };
   const chimeOver = () => {
     tone(220, 0.3, "triangle", 0);
     tone(165, 0.45, "triangle", 0.18);
   };
+
+  /* ------------------------------------------------------------------ */
+  /* Verification gates (the quiz layer)                                */
+  /* ------------------------------------------------------------------ */
+
+  let quizOptionButtons = [];
+
+  function startGate(entity, head) {
+    pending = { entity, head };
+    gateQuiz = nextQuiz();
+    gateCorrect = null;
+
+    quizKicker.textContent = `Verification Quiz · ${entity.label}`;
+    quizTitle.textContent = gateQuiz.tag;
+    quizText.textContent = gateQuiz.text;
+
+    quizOptions.innerHTML = "";
+    quizOptionButtons = gateQuiz.options.map((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vc-quiz-opt";
+      btn.innerHTML = `
+        <span class="vc-quiz-opt-num" aria-hidden="true"></span>
+        <span class="vc-quiz-opt-text"></span>`;
+      btn.querySelector(".vc-quiz-opt-num").textContent = String(idx + 1).padStart(2, "0");
+      btn.querySelector(".vc-quiz-opt-text").textContent = opt;
+      btn.addEventListener("click", () => {
+        ensureAudio();
+        chooseOption(idx);
+      });
+      quizOptions.appendChild(btn);
+      return btn;
+    });
+
+    quizFeedback.hidden = true;
+    quizOverlay.hidden = false;
+    phase = "quiz";
+    if (quizOptionButtons[0]) quizOptionButtons[0].focus();
+  }
+
+  function chooseOption(idx) {
+    if (phase !== "quiz" || gateCorrect !== null || !gateQuiz) return;
+    gateCorrect = idx === gateQuiz.answer;
+
+    quizOptionButtons.forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === gateQuiz.answer) btn.classList.add("vc-quiz-opt--correct");
+      else if (i === idx) btn.classList.add("vc-quiz-opt--wrong");
+    });
+
+    quizFeedback.classList.toggle(
+      "vc-quiz-feedback--correct",
+      gateCorrect
+    );
+    quizFeedback.classList.toggle("vc-quiz-feedback--wrong", !gateCorrect);
+    quizVerdict.textContent = gateCorrect
+      ? "Correct · +100 locked in"
+      : "Wrong · −60 and the chain weakens";
+    quizTakeaway.textContent = gateQuiz.takeaway;
+    quizFeedback.hidden = false;
+    if (gateCorrect) chimeGateOk();
+    else chimeHit();
+    quizContinueBtn.focus();
+  }
+
+  function continueGate() {
+    if (phase !== "quiz" || gateCorrect === null || !pending) return;
+
+    const { entity, head } = pending;
+    const correct = gateCorrect;
+    const takeaway = gateQuiz ? gateQuiz.takeaway : entity.lesson;
+
+    pending = null;
+    gateQuiz = null;
+    gateCorrect = null;
+    gatesAsked += 1;
+    if (correct) gatesPassed += 1;
+    if (!correct && !missedNotes.includes(takeaway)) missedNotes.push(takeaway);
+
+    quizOverlay.hidden = true;
+    phase = "playing";
+    graceMs = GRACE_MS;
+    acc = 0;
+
+    if (correct) {
+      snake.unshift(head); // the habit locks in: chain grows by one
+      score += 100;
+      safeCount += 1;
+      collected[entity.label] = (collected[entity.label] || 0) + 1;
+      best = Math.max(best, score);
+      chimeEat();
+      addLog("safe", entity.label, "+100 · quiz passed", entity.lesson);
+      checkStageUp();
+      spawnFood();
+      updateHud();
+    } else {
+      // Wrong answer costs marks and a chain segment (or a shield at min length).
+      score -= 60;
+      addTrap();
+      if (snake.length > 3) {
+        snake.pop();
+        addLog("trap", "QUIZ FAILED", "−60 · −1 segment", takeaway);
+        updateHud();
+      } else {
+        addLog("trap", "QUIZ FAILED", "−60 · −1 shield", takeaway);
+        loseShield("QUIZ FAILED", takeaway);
+      }
+    }
+  }
+
+  function checkStageUp() {
+    if (safeCount % SAFE_PER_STAGE === 0 && stage < LESSON_STAGES.length) {
+      stage += 1;
+      chimeStage();
+      addLog(
+        "safe",
+        "STAGE UP",
+        `Lesson ${stage}`,
+        `Lesson ${stage} · ${LESSON_STAGES[stage - 1]} — the chain moves faster and a new scam trap joins the board.`
+      );
+      updateStagePanel();
+      while (traps.length < trapTargetCount()) addTrap();
+    }
+  }
 
   /* ------------------------------------------------------------------ */
   /* Core step                                                          */
@@ -510,43 +918,26 @@
       return;
     }
 
-    // Scam trap
+    // Scam trap — classic hazard: lose a shield immediately
     const trapIdx = traps.findIndex((t) => t.x === head.x && t.y === head.y);
     if (trapIdx !== -1) {
-      const trap = traps[trapIdx];
+      const entity = traps[trapIdx];
       traps.splice(trapIdx, 1);
       trapsHit += 1;
-      loseShield(trap.label, trap.lesson);
+      while (traps.length < trapTargetCount()) addTrap();
+      loseShield(entity.label, entity.lesson);
+      return;
+    }
+
+    // Safe check: triggers a hard quiz before locking in
+    if (eatsFood) {
+      startGate(food, head);
       return;
     }
 
     snake.unshift(head);
 
-    if (eatsFood) {
-      score += 100;
-      safeCount += 1;
-      collected[food.label] = (collected[food.label] || 0) + 1;
-      best = Math.max(best, score);
-      chimeEat();
-      addLog("safe", food.label, "+100", food.lesson);
-      if (
-        safeCount % SAFE_PER_STAGE === 0 &&
-        stage < LESSON_STAGES.length
-      ) {
-        stage += 1;
-        chimeStage();
-        addLog(
-          "safe",
-          "STAGE UP",
-          `Lesson ${stage}`,
-          `Lesson ${stage} · ${LESSON_STAGES[stage - 1]} — the chain moves faster and a new scam trap joins the board.`
-        );
-        updateStagePanel();
-        while (traps.length < trapTargetCount()) addTrap();
-      }
-      spawnFood();
-      updateHud();
-    } else if (eatsBonus) {
+    if (eatsBonus) {
       score += 250;
       best = Math.max(best, score);
       chimeBonus();
@@ -603,6 +994,30 @@
       canvas.width = w;
       canvas.height = h;
     }
+  }
+
+  function drawCellLabel(ox, oy, board, cell, col, label) {
+    if (cell < 13) return;
+    const fs = Math.max(8, cell * 0.34);
+    ctx.font = `500 ${fs}px ${MONO}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const x = ox + col.x * cell;
+    const y = oy + col.y * cell;
+    const above = col.y > 0;
+    const ty = above ? y - 3 : y + cell + fs + 3;
+    const tw = ctx.measureText(label).width;
+    const cx = Math.min(
+      Math.max(ox + tw / 2 + 3, x + cell / 2),
+      ox + board - tw / 2 - 3
+    );
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(cx - tw / 2 - 3, ty - fs, tw + 6, fs + 3);
+    ctx.strokeStyle = RULE;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - tw / 2 - 2.5, ty - fs + 0.5, tw + 5, fs + 2);
+    ctx.fillStyle = INK;
+    ctx.fillText(label, cx, ty);
   }
 
   function draw() {
@@ -689,28 +1104,7 @@
       ctx.lineTo(x + cell * 0.74, y + cell * 0.32);
       ctx.stroke();
       ctx.lineCap = "butt";
-
-      // Tiny mono annotation label (skipped when cells get too small)
-      if (cell >= 13) {
-        const fs = Math.max(8, cell * 0.34);
-        ctx.font = `500 ${fs}px ${MONO}`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "alphabetic";
-        const above = food.y > 0;
-        const ty = above ? y - 3 : y + cell + fs + 3;
-        const tw = ctx.measureText(food.label).width;
-        const cx = Math.min(
-          Math.max(ox + tw / 2 + 3, x + cell / 2),
-          ox + board - tw / 2 - 3
-        );
-        ctx.fillStyle = PAPER;
-        ctx.fillRect(cx - tw / 2 - 3, ty - fs, tw + 6, fs + 3);
-        ctx.strokeStyle = RULE;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(cx - tw / 2 - 2.5, ty - fs + 0.5, tw + 5, fs + 2);
-        ctx.fillStyle = INK;
-        ctx.fillText(food.label, cx, ty);
-      }
+      drawCellLabel(ox, oy, board, cell, food, food.label);
     }
 
     // Verification chain: teal head, ink body, square segments with gaps
@@ -725,6 +1119,26 @@
         cell - 2 * gap
       );
     }
+
+    // Post-gate hold: a static READY plate so no one dies mid-read
+    if (phase === "playing" && graceMs > 0) {
+      const fs = Math.max(12, board * 0.05);
+      ctx.font = `700 ${fs}px ${MONO}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const tw = ctx.measureText("READY").width;
+      const bw = tw + fs;
+      const bh = fs * 1.6;
+      const bx = ox + (board - bw) / 2;
+      const by = oy + (board - bh) / 2;
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = Math.max(2, fs * 0.08);
+      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+      ctx.fillStyle = INK;
+      ctx.fillText("READY", ox + board / 2, oy + board / 2 + fs * 0.05);
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -738,7 +1152,7 @@
       overlayKicker.textContent = "Briefing · Verification Snake";
       overlayTitle.textContent = "Chain your checks.";
       overlayText.textContent =
-        "Steer the teal head of your Verification Chain. Each safe check you eat adds a segment, 100 points, and a real habit to your log. Red scam traps, the walls, and your own chain each cost one shield life. Red flags clear a trap.";
+        "Steer with arrow keys or WASD. Eat a teal check (✓) to trigger a scam-awareness quiz — answer right to score +100 and grow; wrong answers cost 60 pts and a segment. Avoid red traps (✗), walls, and your own tail.";
       overlayBtn.textContent = "Start Run";
     } else if (kind === "paused") {
       overlayCard.classList.remove("vc-overlay-card--danger");
@@ -751,7 +1165,7 @@
       overlayCard.classList.add("vc-overlay-card--danger");
       overlayKicker.textContent = "Run Ended · Shield Lives Spent";
       overlayTitle.textContent = "Verification Chain Broken";
-      overlayText.textContent = `Final score ${score} · ${safeCount} checks chained · Lesson Stage ${stage} of 6. Your full debrief is filed below the board.`;
+      overlayText.textContent = `Final score ${score} · ${safeCount} checks locked in · ${gatesPassed}/${gatesAsked} gates passed · Lesson Stage ${stage} of 6. Your full debrief is filed below the board.`;
       overlayBtn.textContent = "Play Again";
     }
   }
@@ -773,7 +1187,17 @@
 
     const habitsHtml = habitLines.length
       ? habitLines.join("")
-      : `<li><p>No safe checks were collected this run — start with CALLBACK next time.</p></li>`;
+      : `<li><p>No checks were locked in this run — every one must pass its verification gate first.</p></li>`;
+
+    const missedHtml = missedNotes.length
+      ? `
+        <h3>Missed Gates · Read These Again</h3>
+        <ol class="debrief-list">
+          ${missedNotes
+            .map((note) => `<li><p>${note}</p></li>`)
+            .join("")}
+        </ol>`
+      : "";
 
     debriefWrap.innerHTML = `
       <article class="debrief-card">
@@ -790,20 +1214,25 @@
             <dd>${score}</dd>
           </div>
           <div class="debrief-stat">
-            <dt>Checks Chained</dt>
+            <dt>Checks Locked In</dt>
             <dd>${safeCount}</dd>
+          </div>
+          <div class="debrief-stat">
+            <dt>Gates Passed</dt>
+            <dd>${gatesPassed} / ${gatesAsked}</dd>
           </div>
           <div class="debrief-stat">
             <dt>Lesson Reached</dt>
             <dd>${stage} / 6</dd>
           </div>
           <div class="debrief-stat">
-            <dt>Scam Traps Hit</dt>
+            <dt>Traps Hit</dt>
             <dd>${trapsHit}</dd>
           </div>
         </dl>
         <h3>Verification Habits Collected</h3>
         <ol class="debrief-list">${habitsHtml}</ol>
+        ${missedHtml}
         <div class="actions">
           <button type="button" class="btn btn--solid" id="vc-play-again">Play Again</button>
           <a class="btn" href="/game">All games</a>
@@ -827,6 +1256,7 @@
   function startRun() {
     ensureAudio();
     phase = "playing";
+    graceMs = GRACE_MS; // small hold at the start of every run
     hideOverlay();
     toggleBtn.textContent = "Pause";
   }
@@ -841,6 +1271,7 @@
   function resumeRun() {
     if (phase !== "paused") return;
     phase = "playing";
+    graceMs = GRACE_MS;
     hideOverlay();
     toggleBtn.textContent = "Pause";
   }
@@ -865,14 +1296,18 @@
     const dt = Math.min(100, now - lastFrame);
     lastFrame = now;
     if (phase === "playing") {
-      clock += dt;
-      acc += dt;
-      const tick = tickMs();
-      while (acc >= tick && phase === "playing") {
-        acc -= tick;
-        step();
+      if (graceMs > 0) {
+        graceMs -= dt; // gates and respawns hold movement briefly
+      } else {
+        clock += dt;
+        acc += dt;
+        const tick = tickMs();
+        while (acc >= tick && phase === "playing") {
+          acc -= tick;
+          step();
+        }
+        if (phase === "playing") updateBonus();
       }
-      if (phase === "playing") updateBonus();
     }
     draw();
     window.requestAnimationFrame(frame);
@@ -927,6 +1362,19 @@
         e.preventDefault();
         pauseRun();
       }
+    } else if (phase === "quiz") {
+      if (key >= "1" && key <= "9") {
+        const idx = Number(key) - 1;
+        if (idx < quizOptionButtons.length) {
+          e.preventDefault();
+          chooseOption(idx);
+        }
+      } else if (dirKey) {
+        e.preventDefault(); // no page scroll while a gate is open
+      } else if ((key === " " || key === "Enter") && e.target === document.body) {
+        e.preventDefault();
+        continueGate();
+      }
     } else if (phase === "paused") {
       if (key === " " || key === "Escape") {
         if (e.target instanceof HTMLButtonElement) return; // let buttons activate
@@ -971,9 +1419,17 @@
     });
   });
 
+  quizContinueBtn.addEventListener("click", (e) => {
+    continueGate();
+    e.currentTarget.blur();
+  });
+
   toggleBtn.addEventListener("click", (e) => {
     ensureAudio();
-    if (phase === "briefing" || phase === "over") {
+    if (phase === "quiz") {
+      // A gate is open: it must be answered before anything else happens.
+      if (quizOptionButtons[0]) quizOptionButtons[0].focus();
+    } else if (phase === "briefing" || phase === "over") {
       resetRun();
       startRun();
     } else if (phase === "playing") {
@@ -996,11 +1452,12 @@
   });
 
   restartBtn.addEventListener("click", (e) => {
+    const wasBriefing = phase === "briefing";
     resetRun();
-    if (phase === "playing" || phase === "paused" || phase === "over") {
-      startRun();
-    } else {
+    if (wasBriefing) {
       showOverlay("briefing");
+    } else {
+      startRun();
     }
     e.currentTarget.blur();
   });
