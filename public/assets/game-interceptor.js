@@ -111,14 +111,13 @@
           <p class="interceptor-wave-pill">Wave 01 · Phishing &amp; Urgency</p>
         </div>
         <h2 id="igBriefTitle">Intercept the swarm</h2>
-        <p>AI scam drones are descending on your inbox. Type the word printed on a drone to lock your reticle — every correct letter fires a bolt. Finish the word before the drone crosses your defence line. You have three shield lives.</p>
+        <p>Type the word on an incoming drone to shoot it down before it crosses your defence line. You have three shields.</p>
         <div class="interceptor-key-legend">
-          <p class="interceptor-key-item"><span class="key-cap">A–Z</span><span>Type to lock on &amp; fire</span></p>
-          <p class="interceptor-key-item"><span class="key-cap">Enter</span><span>997 Blast (EMP) once charged</span></p>
+          <p class="interceptor-key-item"><span class="key-cap">A–Z</span><span>Lock &amp; fire</span></p>
+          <p class="interceptor-key-item"><span class="key-cap">Enter</span><span>997 Blast (EMP)</span></p>
           <p class="interceptor-key-item"><span class="key-cap">Esc</span><span>Pause / resume</span></p>
-          <p class="interceptor-key-item"><span class="key-cap">4 Waves</span><span>Phishing → Deepfakes → Forgeries → Bosses</span></p>
+          <p class="interceptor-key-item"><span class="key-cap">4 Waves</span><span>Phishing → Bosses</span></p>
         </div>
-        <p>Boss drones carry hyphenated phrases like <span class="mono">BANK-MIRROR</span> and take multiple words to bring down. If real money is already moving, call the NSRC hotline <strong>997</strong> immediately.</p>
         <div class="actions">
           <button class="btn btn--solid" id="igStartBtn" type="button">Start Interception</button>
         </div>
