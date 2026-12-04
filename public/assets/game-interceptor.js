@@ -144,8 +144,8 @@
   ];
 
   const CK_PREFIX = ["PERMIT", "FAKE", "TRAP", "LURE", "MULE"];
-  const CK_BONUS = 400;
-  const CK_PENALTY = 150;
+  const CK_BONUS = 80;
+  const CK_PENALTY = 30;
   const CK_SWARM_DRONES = 3;
   const CK_SWARM_SPEED = 0.7;
 
@@ -711,7 +711,7 @@
     if (s.dead) return;
     s.dead = true;
     const half = shipHalf(s);
-    const bonus = (s.boss ? 250 : 60) + combo * 4;
+    const bonus = (s.boss ? 50 : 12) + combo;
     score += bonus;
     intercepted++;
     saveProgress();
@@ -775,7 +775,7 @@
     target.typed++;
     target.hitFlash = 0.12;
     target.y = Math.max(34, target.y - 3); // nudge upward
-    score += 5;
+    score += 1;
     spawnBolt(target);
     sound.laser();
 
@@ -786,7 +786,7 @@
         target.wordIdx++;
         target.typed = 0;
         target.y = Math.max(44, target.y - 26);
-        score += 40 + combo * 4;
+        score += 8 + combo;
         addFlash(target.x, target.y, 64, 40, C.marker);
         addPopup(target.x, target.y - 24, "HIT");
         sound.hit();

@@ -383,9 +383,9 @@
       <div class="vc-board-frame">
         <div class="vc-legend">
           <div class="vc-legend-items">
-            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--safe" aria-hidden="true">✓</span>Check → Quiz · +100</span>
+            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--safe" aria-hidden="true">✓</span>Check → Quiz · +200</span>
             <span class="vc-legend-item"><span class="vc-swatch vc-swatch--trap" aria-hidden="true">✗</span>Trap · −1 shield</span>
-            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--bonus" aria-hidden="true">!</span>Red flag · +250</span>
+            <span class="vc-legend-item"><span class="vc-swatch vc-swatch--bonus" aria-hidden="true">!</span>Red flag · +500</span>
           </div>
           <span>20 × 20 grid</span>
         </div>
@@ -396,7 +396,7 @@
             <div class="vc-overlay-card" id="vc-overlay-card">
               <p class="vc-overlay-kicker" id="vc-overlay-kicker">Briefing</p>
               <h3 id="vc-overlay-title">Chain your checks.</h3>
-              <p id="vc-overlay-text">Steer with arrow keys or WASD. Eat a teal check (✓) to trigger a scam-awareness quiz — answer right to score +100 and grow; wrong answers cost 60 pts and a segment. Avoid red traps (✗), walls, and your own tail.</p>
+              <p id="vc-overlay-text">Steer with arrow keys or WASD. Eat a teal check (✓) to trigger a scam-awareness quiz — answer right to score +200 and grow; wrong answers cost 120 pts and a segment. Avoid red traps (✗), walls, and your own tail.</p>
               <div class="vc-overlay-actions">
                 <button type="button" class="vc-ctrl-btn vc-ctrl-btn--primary" id="vc-overlay-btn">Start Run</button>
               </div>
@@ -434,7 +434,7 @@
         <p class="vc-target-badge" id="vc-target-label">CALLBACK</p>
         <p class="vc-target-copy" id="vc-target-copy">${SAFE_NODES[0].lesson}</p>
         <div class="vc-bonus-banner" id="vc-bonus-banner" hidden>
-          RED FLAG! on the grid — reach it before it fades: +250 pts and one scam trap cleared.
+          RED FLAG! on the grid — reach it before it fades: +500 pts and one scam trap cleared.
         </div>
         <p class="stage-kicker">Verification Log</p>
         <ul class="vc-log-list" id="vc-log"></ul>
@@ -813,8 +813,8 @@
     );
     quizFeedback.classList.toggle("vc-quiz-feedback--wrong", !gateCorrect);
     quizVerdict.textContent = gateCorrect
-      ? "Correct · +100 locked in"
-      : "Wrong · −60 and the chain weakens";
+      ? "Correct · +200 locked in"
+      : "Wrong · −120 and the chain weakens";
     quizTakeaway.textContent = gateQuiz.takeaway;
     quizFeedback.hidden = false;
     if (gateCorrect) chimeGateOk();
@@ -843,27 +843,27 @@
 
     if (correct) {
       snake.unshift(head); // the habit locks in: chain grows by one
-      score += 100;
+      score += 200;
       safeCount += 1;
       collected[entity.label] = (collected[entity.label] || 0) + 1;
       best = Math.max(best, score);
       chimeEat();
-      addLog("safe", entity.label, "+100 · quiz passed", entity.lesson);
+      addLog("safe", entity.label, "+200 · quiz passed", entity.lesson);
       checkStageUp();
       spawnFood();
       saveProgress();
       updateHud();
     } else {
       // Wrong answer costs marks and a chain segment (or a shield at min length).
-      score -= 60;
+      score = Math.max(0, score - 120);
       saveProgress();
       addTrap();
       if (snake.length > 3) {
         snake.pop();
-        addLog("trap", "QUIZ FAILED", "−60 · −1 segment", takeaway);
+        addLog("trap", "QUIZ FAILED", "−120 · −1 segment", takeaway);
         updateHud();
       } else {
-        addLog("trap", "QUIZ FAILED", "−60 · −1 shield", takeaway);
+        addLog("trap", "QUIZ FAILED", "−120 · −1 shield", takeaway);
         loseShield("QUIZ FAILED", takeaway);
       }
     }
@@ -950,7 +950,7 @@
     snake.unshift(head);
 
     if (eatsBonus) {
-      score += 250;
+      score += 500;
       best = Math.max(best, score);
       saveProgress();
       chimeBonus();
@@ -963,7 +963,7 @@
         )[0];
         clearedText = `Red flag spotted: the ${removed.label} trap was cleared from the board.`;
       }
-      addLog("bonus", "RED FLAG!", "+250", clearedText);
+      addLog("bonus", "RED FLAG!", "+500", clearedText);
       bonus = null;
       nextBonusAt = clock + BONUS_INTERVAL;
       bonusBanner.hidden = true;
@@ -1165,7 +1165,7 @@
       overlayKicker.textContent = "Briefing · Verification Snake";
       overlayTitle.textContent = "Chain your checks.";
       overlayText.textContent =
-        "Steer with arrow keys or WASD. Eat a teal check (✓) to trigger a scam-awareness quiz — answer right to score +100 and grow; wrong answers cost 60 pts and a segment. Avoid red traps (✗), walls, and your own tail.";
+        "Steer with arrow keys or WASD. Eat a teal check (✓) to trigger a scam-awareness quiz — answer right to score +200 and grow; wrong answers cost 120 pts and a segment. Avoid red traps (✗), walls, and your own tail.";
       overlayBtn.textContent = "Start Run";
     } else if (kind === "paused") {
       overlayCard.classList.remove("vc-overlay-card--danger");
@@ -1192,7 +1192,7 @@
       (n) => `
         <li>
           <p class="mono" style="font-size:0.75rem;color:var(--ink-muted);text-transform:uppercase;">
-            ${n.label} × ${collected[n.label]} · +${collected[n.label] * 100} pts
+            ${n.label} × ${collected[n.label]} · +${collected[n.label] * 200} pts
           </p>
           <p style="margin-top:0.2rem;">${n.lesson}</p>
         </li>`

@@ -11,9 +11,9 @@
   if (!mount) return;
 
   const MAX_LIVES = 3;
-  const POINTS_BASE = 100; // a correct verdict
-  const POINTS_EVIDENCE = 25; // bonus for evidence-backed calls, cap for blind ones
-  const POINTS_WRONG = 50; // deducted for a wrong verdict
+  const POINTS_BASE = 600; // a correct verdict
+  const POINTS_EVIDENCE = 150; // bonus for evidence-backed calls, cap for blind ones
+  const POINTS_WRONG = 300; // deducted for a wrong verdict
   const PASS_MARK = 4; // correct calls needed to keep the desk
   const BLIND_NOTE =
     "You called it without opening a single check. The desk caps blind calls at " +
